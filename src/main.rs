@@ -11,7 +11,6 @@ use days::{day01, day02, day03, day04, day05, day06, day07, day08, day09, day10,
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
 struct Cli {
-    #[arg(required = true)]
     days: Vec<i32>,
 
     #[arg(short, long, default_value_t = false)]
@@ -80,10 +79,10 @@ fn main() {
         eprintln!("Day {bad} doesn't exist!");
     }
 
-    let days_to_run: Vec<i32> = if !cli.all {
-        cli.days
-    } else {
+    let days_to_run: Vec<i32> = if cli.all || cli.days.is_empty() {
         (1..=12).collect()
+    } else {
+        cli.days
     };
 
     for day in days_to_run {
