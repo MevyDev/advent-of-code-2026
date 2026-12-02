@@ -1,0 +1,152 @@
+mod days;
+
+use std::fmt::{Display, Formatter, Result};
+
+use std::{fs::read_to_string, time::Instant};
+
+use clap::Parser;
+
+use days::{day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12};
+
+#[derive(Parser)]
+#[command(version, about, long_about = None)]
+struct Cli {
+    #[arg(required = true)]
+    days: Vec<i32>,
+
+    #[arg(short, long, default_value_t = false)]
+    quiet: bool,
+
+    #[arg(short, long, default_value_t = false)]
+    all: bool,
+}
+
+pub enum Solution {
+    I8(i8),
+    I16(i16),
+    I32(i32),
+    I64(i64),
+    I128(i128),
+    Isize(isize),
+    U8(u8),
+    U16(u16),
+    U32(u32),
+    U64(u64),
+    U128(u128),
+    Usize(usize),
+    Str(String),
+}
+
+impl Display for Solution {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
+        match self {
+            Solution::I8(x) => x.fmt(f),
+            Solution::I16(x) => x.fmt(f),
+            Solution::I32(x) => x.fmt(f),
+            Solution::I64(x) => x.fmt(f),
+            Solution::I128(x) => x.fmt(f),
+            Solution::Isize(x) => x.fmt(f),
+            Solution::U8(x) => x.fmt(f),
+            Solution::U16(x) => x.fmt(f),
+            Solution::U32(x) => x.fmt(f),
+            Solution::U64(x) => x.fmt(f),
+            Solution::U128(x) => x.fmt(f),
+            Solution::Usize(x) => x.fmt(f),
+            Solution::Str(x) => x.fmt(f),
+        }
+    }
+}
+
+pub struct Day {
+    d: i32,
+    input: &'static str,
+    name: &'static str,
+    p1: fn(String) -> Option<Solution>,
+    p2: fn(String) -> Option<Solution>,
+}
+
+fn main() {
+    let cli = Cli::parse();
+
+    // ensure only valid days
+    let res = cli.days.iter().copied().try_for_each(|v: i32| {
+        if !(1..=12).contains(&v) {
+            Err(v)
+        } else {
+            Ok(())
+        }
+    });
+    if let Err(bad) = res {
+        eprintln!("Day {bad} doesn't exist!");
+    }
+
+    let days_to_run: Vec<i32> = if !cli.all {
+        cli.days
+    } else {
+        (1..=12).collect()
+    };
+
+    for day in days_to_run {
+        let day = day_get(day);
+        let d = day.d;
+        let name = day.name;
+        let input_file = day.input;
+        let input = match read_to_string(input_file) {
+            Ok(v) => v,
+            Err(e) => {
+                eprintln!("error: opening the input file: {input_file}");
+                eprintln!("error: {e}");
+                continue;
+            }
+        };
+        let p1_f = day.p1;
+        let p2_f = day.p2;
+
+        let time = Instant::now();
+        let p1_res = p1_f(input.clone());
+        let p1_elapsed = time.elapsed().as_micros();
+
+        let time = Instant::now();
+        let p2_res = p2_f(input);
+        let p2_elapsed = time.elapsed().as_micros();
+
+        println!("*****");
+        println!("Day {d}: {name}");
+        println!("*****");
+        println!();
+        if let Some(res) = &p1_res {
+            println!("Part 1:");
+            println!("    Answer: {res}");
+            println!("    Elapsed: {p1_elapsed} us");
+        } else {
+            println!("Part 1: Not Implemented!")
+        }
+        println!();
+        if let Some(res) = &p2_res {
+            println!("Part 2:");
+            println!("    Answer: {res}");
+            println!("    Elapsed: {p2_elapsed} us");
+        } else {
+            println!("Part 2: Not Implemented!")
+        }
+        println!();
+    }
+}
+
+fn day_get(d: i32) -> Day {
+    match d {
+        1 => day01::DAY,
+        2 => day02::DAY,
+        3 => day03::DAY,
+        4 => day04::DAY,
+        5 => day05::DAY,
+        6 => day06::DAY,
+        7 => day07::DAY,
+        8 => day08::DAY,
+        9 => day09::DAY,
+        10 => day10::DAY,
+        11 => day11::DAY,
+        12 => day12::DAY,
+        _ => unimplemented!(),
+    }
+}
