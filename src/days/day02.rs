@@ -38,6 +38,42 @@ fn test_part1_example() {
     // panic!("{r1}");
 }
 
-fn part2(_input: String) -> Option<Solution> {
-    return None;
+fn part2(input: String) -> Option<Solution> {
+    let mut pos: i32 = 0;
+    let mut cnts: [i32; 128] = [0; 128];
+    for c in input.chars() {
+        cnts[c as usize] += 1;
+    }
+    for _ in 0..input.len() {
+        let ar: [(i32, char); 6] = [
+            (((pos + 6) / 6 * 6) * ((cnts['r' as usize] > 0) as i32), 'r'),
+            (
+                ((pos + 5) / 6 * 6 + 1) * ((cnts['o' as usize] > 0) as i32),
+                'o',
+            ),
+            (
+                ((pos + 4) / 6 * 6 + 2) * ((cnts['y' as usize] > 0) as i32),
+                'y',
+            ),
+            (
+                ((pos + 3) / 6 * 6 + 3) * ((cnts['g' as usize] > 0) as i32),
+                'g',
+            ),
+            (
+                ((pos + 2) / 6 * 6 + 4) * ((cnts['b' as usize] > 0) as i32),
+                'b',
+            ),
+            (
+                ((pos + 1) / 6 * 6 + 5) * ((cnts['v' as usize] > 0) as i32),
+                'v',
+            ),
+        ];
+        let mx = ar.iter().max().unwrap();
+        if cnts[mx.1 as usize] > 0 {
+            cnts[mx.1 as usize] -= 1;
+            pos = mx.0;
+        }
+    }
+
+    Some(Solution::I32(pos))
 }
