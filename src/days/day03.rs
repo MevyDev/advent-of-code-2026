@@ -1,4 +1,5 @@
 use crate::{Day, Solution};
+use std::cmp::min;
 
 pub const DAY: Day = Day {
     d: 3,
@@ -35,6 +36,27 @@ fn part1(input: String) -> Option<Solution> {
     Some(Solution::from(res))
 }
 
-fn part2(_input: String) -> Option<Solution> {
-    return None;
+fn part2(input: String) -> Option<Solution> {
+    let grid: Vec<Vec<char>> = input.lines().map(|x| x.trim().chars().collect()).collect();
+    let n = grid.len();
+    let m = grid[0].len();
+    let mut res = 0;
+    for x1 in 0..n {
+        for y1 in 0..m {
+            for sz in 1..min(n - x1, m - y1) {
+                let x2 = x1 + sz;
+                let y2 = y1 + sz;
+                for shft in 0..sz {
+                    if grid[x1 + shft][y1] == '#'
+                        && grid[x2][y1 + shft] == '#'
+                        && grid[x2 - shft][y2] == '#'
+                        && grid[x1][y2 - shft] == '#'
+                    {
+                        res += 1;
+                    }
+                }
+            }
+        }
+    }
+    Some(Solution::from(res))
 }
