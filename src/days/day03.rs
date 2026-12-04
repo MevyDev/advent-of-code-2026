@@ -37,7 +37,10 @@ fn part1(input: String) -> Option<Solution> {
 }
 
 fn part2(input: String) -> Option<Solution> {
-    let grid: Vec<Vec<char>> = input.lines().map(|x| x.trim().chars().collect()).collect();
+    let grid: Vec<Vec<bool>> = input
+        .lines()
+        .map(|x| x.trim().chars().map(|x| x == '#').collect())
+        .collect();
     let n = grid.len();
     let m = grid[0].len();
     let mut res = 0;
@@ -47,10 +50,10 @@ fn part2(input: String) -> Option<Solution> {
                 let x2 = x1 + sz;
                 let y2 = y1 + sz;
                 for shft in 0..sz {
-                    if grid[x1 + shft][y1] == '#'
-                        && grid[x2][y1 + shft] == '#'
-                        && grid[x2 - shft][y2] == '#'
-                        && grid[x1][y2 - shft] == '#'
+                    if grid[x1 + shft][y1]
+                        && grid[x2][y1 + shft]
+                        && grid[x2 - shft][y2]
+                        && grid[x1][y2 - shft]
                     {
                         res += 1;
                     }
