@@ -56,6 +56,33 @@ fn part1(input: String) -> Option<Solution> {
     part1_ftable(input)
 }
 
+#[test]
+fn part1_ex() {
+    let s = "57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76
+";
+    assert_eq!(part1(s.to_string()).unwrap(), 186276);
+}
+
 fn part2(input: String) -> Option<Solution> {
     let mut a: Vec<i64> = input.lines().map(|x| x.parse().unwrap()).collect();
     a.sort_unstable();
@@ -74,4 +101,31 @@ fn part2(input: String) -> Option<Solution> {
     freq.push((cnt, a[a.len() - 1]));
     freq.sort();
     Some(Solution::I64(freq[0..3].iter().map(|x| x.1).product()))
+}
+
+#[test]
+fn part2_ex() {
+    let s = "57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76
+";
+    assert_eq!(part2(s.to_string()).unwrap(), 193050);
 }
