@@ -51,7 +51,7 @@ fn load_ops(s: String) -> Vec<Op> {
 
 fn op_apply(num: u64, op: &Op) -> u64 {
     match op {
-        Op::Append(x) => num * 10 + x,
+        Op::Append(x) => num * 10u64.pow(x.to_string().chars().count() as u32) + x,
         Op::Mult(x) => num * x,
         Op::Div(x) => num / x,
         Op::Sub(x, y) => {
