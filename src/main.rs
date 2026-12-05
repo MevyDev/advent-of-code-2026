@@ -20,6 +20,7 @@ struct Cli {
     all: bool,
 }
 
+#[derive(Debug)]
 pub enum Solution {
     I8(i8),
     I16(i16),
@@ -118,6 +119,38 @@ impl Display for Solution {
             Solution::Usize(x) => x.fmt(f),
             Solution::Str(x) => x.fmt(f),
         }
+    }
+}
+
+impl Solution {
+    fn as_i128(&self) -> Option<i128> {
+        use Solution::*;
+        Some(match *self {
+            I8(v) => v as i128,
+            I16(v) => v as i128,
+            I32(v) => v as i128,
+            I64(v) => v as i128,
+            I128(v) => v,
+            Isize(v) => v as i128,
+            U8(v) => v as i128,
+            U16(v) => v as i128,
+            U32(v) => v as i128,
+            U64(v) => v as i128,
+            U128(v) => return i128::try_from(v).ok(),
+            Usize(v) => v as i128,
+            Str(_) => return None,
+        })
+    }
+}
+
+impl PartialEq<i128> for Solution {
+    fn eq(&self, other: &i128) -> bool {
+        self.as_i128() == Some(*other)
+    }
+}
+impl PartialEq<Solution> for i128 {
+    fn eq(&self, other: &Solution) -> bool {
+        other == self
     }
 }
 
