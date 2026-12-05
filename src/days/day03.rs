@@ -36,6 +36,61 @@ fn part1(input: String) -> Option<Solution> {
     Some(Solution::from(res))
 }
 
+#[test]
+fn part1_ex() {
+    let s = String::from(
+        "#...#
+.....
+.....
+.....
+#...#",
+    );
+    let r = part1(s).unwrap();
+    assert_eq!(r, 1);
+
+    let s = String::from(
+        "#.###
+.##.#
+##.##
+.#.#.
+.##.#",
+    );
+    let r = part1(s).unwrap();
+    assert_eq!(r, 1);
+
+    let s = String::from(
+        "#...#..
+.......
+..#...#
+.......
+#...#..
+.......
+..#...#",
+    );
+    let r = part1(s).unwrap();
+    assert_eq!(r, 2);
+
+    let s = String::from(
+        "#.#.#
+.....
+#.#.#
+.....
+#.#.#",
+    );
+    let r = part1(s).unwrap();
+    assert_eq!(r, 5);
+
+    let s = String::from(
+        "#####
+#####
+#####
+#####
+#####",
+    );
+    let r = part1(s).unwrap();
+    assert_eq!(r, 30);
+}
+
 fn part2(input: String) -> Option<Solution> {
     let grid: Vec<Vec<bool>> = input
         .lines()
@@ -62,4 +117,29 @@ fn part2(input: String) -> Option<Solution> {
         }
     }
     Some(Solution::from(res))
+}
+
+#[test]
+fn part2_ex() {
+    let s = String::from(
+        "#.###
+.##.#
+##.##
+.#.#.
+.##.#",
+    );
+    let r = part2(s).unwrap();
+    assert_eq!(r, 5);
+
+    let s = String::from(
+        "#######
+#######
+#######
+#######
+#######
+#######
+#######",
+    );
+    let r = part2(s).unwrap();
+    assert_eq!(r, 196);
 }
