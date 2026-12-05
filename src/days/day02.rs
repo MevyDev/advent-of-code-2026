@@ -26,16 +26,16 @@ fn part1(input: String) -> Option<Solution> {
 }
 
 #[test]
-fn test_part1_example() {
-    // let s1 = String::from("vbgyor");
-    // let r1 = part1(s1).unwrap();
-    // panic!("{r1}");
-    // let s1 = String::from("roygbv");
-    // let r1 = part1(s1).unwrap();
-    // panic!("{r1}");
-    // let s1 = String::from("vvvvvv");
-    // let r1 = part1(s1).unwrap();
-    // panic!("{r1}");
+fn part1_ex() {
+    let s = String::from("roygbv");
+    let r = part1(s).unwrap();
+    assert_eq!(r, 11);
+    let s = String::from("vbgyor");
+    let r = part1(s).unwrap();
+    assert_eq!(r, 30);
+    let s = String::from("vvvvvv");
+    let r = part1(s).unwrap();
+    assert_eq!(r, 35);
 }
 
 fn part2(input: String) -> Option<Solution> {
@@ -76,4 +76,17 @@ fn part2(input: String) -> Option<Solution> {
     }
 
     Some(Solution::I32(pos))
+}
+
+#[test]
+fn part2_ex() {
+    let s = String::from("vrvbvg");
+    let r = part2(s).unwrap();
+    assert_eq!(r, 33);
+    let s = String::from("groovyyoyo");
+    let r = part2(s).unwrap();
+    assert_eq!(r, 55);
+    let s = String::from("roygbvroygbvroygbv");
+    let r = part2(s).unwrap();
+    assert_eq!(r, 103);
 }
