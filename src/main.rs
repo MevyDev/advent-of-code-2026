@@ -186,6 +186,9 @@ fn main() {
     for day in days_to_run {
         let day = day_get(day);
         let d = day.d;
+        if d == 0 {
+            continue;
+        }
         let name = day.name;
         let input_file = day.input;
         let input = match read_to_string(input_file) {
