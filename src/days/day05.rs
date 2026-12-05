@@ -102,6 +102,39 @@ fn part1_ex() {
     assert_eq!(r, 4268)
 }
 
-fn part2(_input: String) -> Option<Solution> {
-    None
+fn op_apply_limitted(num: u64, op: &Op) -> u64 {
+    let r = op_apply(num, op);
+    if r > 9999 {
+        return num;
+    }
+    r
+}
+
+fn part2_rec(num: u64, found: &mut HashSet<u64>, ops: &Vec<Op>) {
+    if found.get(&num).is_some() {
+        return;
+    }
+    found.insert(num);
+
+    for op in ops {
+        part2_rec(op_apply_limitted(num, op), found, ops);
+    }
+}
+
+fn part2(input: String) -> Option<Solution> {
+    let ops = load_ops(input);
+    let mut found_set: HashSet<u64> = HashSet::new();
+    part2_rec(0, &mut found_set, &ops);
+    let mut res = 0;
+    for k in found_set {
+        res += k;
+    }
+    Some(Solution::from(res))
+}
+
+#[test]
+fn part2_ex() {
+    let s = String::from("[9] [*9] [/2] [1->9] [oct] [bksp]");
+    let r = part2(s).unwrap();
+    assert_eq!(r, 35332647)
 }
