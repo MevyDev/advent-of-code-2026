@@ -8,7 +8,13 @@ pub const DAY: Day = Day {
     p2: part2,
 };
 
-fn parse_input(s: String) -> (String, usize, usize) {
+struct Spec {
+    s: String,
+    i: u64,
+    len: u64,
+}
+
+fn parse_input(s: String) -> Spec {
     let mut lines = s.lines().filter(|x| !x.is_empty());
     let s = lines
         .next()
@@ -16,14 +22,15 @@ fn parse_input(s: String) -> (String, usize, usize) {
         .replace("Seed:", "")
         .trim()
         .to_string();
-    let start: usize = lines
+    let i: u64 = lines
         .next()
         .unwrap()
         .replace("Password start:", "")
         .trim()
         .parse()
         .unwrap();
-    let len: usize = lines
+    let i = i - 1;
+    let len: u64 = lines
         .next()
         .unwrap()
         .replace("Password length:", "")
@@ -31,22 +38,20 @@ fn parse_input(s: String) -> (String, usize, usize) {
         .parse()
         .unwrap();
     assert!(lines.next().is_none());
-    (s, start, len)
+    Spec { s, i, len }
 }
 
 fn part1(input: String) -> Option<Solution> {
-    let (mut s, start, len) = parse_input(input);
-
-    let end = start + len - 1;
+    let mut spec = parse_input(input);
 
     let mut n = 0;
-    while s.len() <= end {
-        let sl = &s[n..n + n + 1].to_string();
-        s.extend(sl.chars().rev());
+    while (spec.s.len() as u64) < spec.i + spec.len {
+        let sl = &spec.s[n..n + n + 1].to_string();
+        spec.s.extend(sl.chars().rev());
         n += 1;
     }
 
-    let res = &s[start - 1..end];
+    let res = &spec.s[spec.i as usize..(spec.i + spec.len) as usize];
     Some(Solution::from(res.to_string()))
 }
 
@@ -64,22 +69,8 @@ Password length: 8",
     assert_eq!(r, "dceacbed");
 }
 
-fn part2(input: String) -> Option<Solution> {
-    return None;
-    let (mut s, start, len) = parse_input(input);
-    let start = start + 100000000000000 - 1;
-
-    let end = start + len;
-
-    let mut n = 0;
-    while s.len() < end {
-        let sl = &s[n..n + n + 1].to_string();
-        s.extend(sl.chars().rev());
-        n += 1;
-    }
-
-    let res = &s[start - 1..end];
-    Some(Solution::from(res.to_string()))
+fn part2(_input: String) -> Option<Solution> {
+    None
 }
 
 #[test]
