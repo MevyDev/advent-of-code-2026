@@ -9,87 +9,134 @@ pub const DAY: Day = Day {
     p2: part2,
 };
 
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+impl Point {
+    fn add(&mut self, b: Point) {
+        self.x += b.x;
+        self.y += b.y;
+    }
+}
+
+fn add(a: Point, b: Point) -> Point {
+    return Point {
+        x: a.x + b.x,
+        y: a.y + b.y,
+    };
+}
+
+struct At {
+    i: u32,
+    p: Point,
+}
+
+struct Between {
+    i: u32,
+    a: u32,
+    b: u32,
+}
+
+struct Shift {
+    i: u32,
+    o: u32,
+    s: Point,
+}
+
 enum Spec {
-    At(String, i32, i32),
-    Between(String, String, String),
-    Shift(String, i32, i32, String),
+    At(At),
+    Between(Between),
+    Shift(Shift),
 }
 
 fn make_specs(s: String) -> Vec<Spec> {
-    let mut res: Vec<Spec> = Vec::new();
-
-    for l in s.lines() {
-        let l = l.trim().replace("is", "").replace("between", "");
-        let ws: Box<[&str]> = l.split([' ', ',']).filter(|x| !x.is_empty()).collect();
-        let root: String = ws[0].to_string();
-        if l.contains("and") {
-            assert!(ws.len() == 4);
-            res.push(Spec::Between(root, ws[1].to_string(), ws[3].to_string()));
-        } else if l.contains("from") {
-            assert!(ws.len() == 5);
-            res.push(Spec::Shift(
-                root,
-                ws[1].parse().unwrap(),
-                ws[2].parse().unwrap(),
-                ws[4].to_string(),
-            ));
-        } else if l.contains("at") {
-            assert!(ws.len() == 4);
-            res.push(Spec::At(
-                root,
-                ws[2].parse().unwrap(),
-                ws[3].parse().unwrap(),
-            ));
-        }
-    }
-
-    res
+    todo!();
+    // let mut res: Vec<Spec> = Vec::new();
+    //
+    // for l in s.lines() {
+    //     let l = l.trim();
+    //     let ws: Box<[&str]> = l
+    //         .split([' ', ','])
+    //         .filter(|x| !x.is_empty())
+    //         .filter(|x| !x.contains("between") && !x.contains("is"))
+    //         .filter(|x| !x.contains("from") && !x.contains("and") && !x.contains("at"))
+    //         .collect();
+    //     res.push(match l {
+    //         x if x.contains("at") => Spec::At(At {
+    //             i: todo!(),
+    //             p: Point {
+    //                 x: ws[1].parse().unwrap(),
+    //                 y: ws[2].parse().unwrap(),
+    //             },
+    //         }),
+    //         x if x.contains("between") => Spec::Between(Between {
+    //             i: todo!(),
+    //             a: todo!(),
+    //             b: todo!(),
+    //         }),
+    //         x if x.contains("from") => Spec::Shift(Shift {
+    //             i: todo!(),
+    //             o: todo!(),
+    //             s: Point {
+    //                 x: ws[1].parse().unwrap(),
+    //                 y: ws[2].parse().unwrap(),
+    //             },
+    //         }),
+    //         _ => unreachable!(),
+    //     });
+    // }
+    //
+    // res
 }
 
-fn points_find(specs: &Vec<Spec>) -> HashMap<String, (i32, i32)> {
-    let mut pnts: HashMap<String, (i32, i32)> = HashMap::new();
-    loop {
-        for spec in specs {
-            match spec {
-                Spec::At(p, x, y) => {
-                    pnts.insert(p.to_string(), (*x, *y));
-                }
-                Spec::Shift(p, dx, dy, from) => {
-                    if !pnts.contains_key(from) {
-                        continue;
-                    }
-                    let x = pnts[from].0 + *dx;
-                    let y = pnts[from].1 + *dy;
-                    pnts.insert(p.to_string(), (x, y));
-                }
-                Spec::Between(p, a, b) => {
-                    if !pnts.contains_key(a) || !pnts.contains_key(b) {
-                        continue;
-                    }
-                    let p1 = pnts[a];
-                    let p2 = pnts[b];
-                    let x1 = i32::max(p1.0, p2.0);
-                    let x2 = i32::min(p1.0, p2.0);
-                    let y1 = i32::max(p1.1, p2.1);
-                    let y2 = i32::min(p1.1, p2.1);
-                    pnts.insert(p.to_string(), ((x1 + x2) / 2, (y1 + y2) / 2));
-                }
-            }
-        }
-        if pnts.contains_key("SHOVEL") {
-            break;
-        }
-    }
-    pnts
+fn points_find(specs: &Vec<Spec>) -> HashMap<u32, Point> {
+    todo!();
+    // let mut pnts: HashMap<u32, Point> = HashMap::new();
+    // loop {
+    //     let len_start = pnts.len();
+    //     for spec in specs {
+    //         match spec {
+    //             Spec::At(x) => {
+    //                 pnts.insert(x.i, x.p);
+    //             }
+    //             Spec::Shift(x) => {
+    //                 if !pnts.contains_key(&x.o) {
+    //                     continue;
+    //                 }
+    //                 pnts.insert(x.i, add(pnts[&x.o], x.s));
+    //             }
+    //             Spec::Between(x) => {
+    //                 let a =
+    //                 if !pnts.contains_key(a) || !pnts.contains_key(b) {
+    //                     continue;
+    //                 }
+    //                 let p1 = pnts[a];
+    //                 let p2 = pnts[b];
+    //                 let x1 = i32::max(p1.0, p2.0);
+    //                 let x2 = i32::min(p1.0, p2.0);
+    //                 let y1 = i32::max(p1.1, p2.1);
+    //                 let y2 = i32::min(p1.1, p2.1);
+    //                 pnts.insert(p.to_string(), ((x1 + x2) / 2, (y1 + y2) / 2));
+    //             }
+    //         }
+    //     }
+    //     if pnts.len() == len_start {
+    //         break;
+    //     }
+    // }
+    // pnts
 }
 
 fn part1(input: String) -> Option<Solution> {
-    let specs = make_specs(input);
-    let pnts = points_find(&specs);
-    let shovel_pt = pnts["SHOVEL"];
-    let (x, y) = (shovel_pt.0, shovel_pt.1);
-
-    Some(Solution::from(format!("{x},{y}")))
+    None
+    // let specs = make_specs(input);
+    // let pnts = points_find(&specs);
+    // let shovel_pt = pnts["SHOVEL"];
+    // let (x, y) = (shovel_pt.0, shovel_pt.1);
+    //
+    // Some(Solution::from(format!("{x},{y}")))
 }
 
 #[test]
