@@ -64,8 +64,22 @@ Password length: 8",
     assert_eq!(r, "dceacbed");
 }
 
-fn part2(_input: String) -> Option<Solution> {
-    None
+fn part2(input: String) -> Option<Solution> {
+    return None;
+    let (mut s, start, len) = parse_input(input);
+    let start = start + 100000000000000 - 1;
+
+    let end = start + len;
+
+    let mut n = 0;
+    while s.len() < end {
+        let sl = &s[n..n + n + 1].to_string();
+        s.extend(sl.chars().rev());
+        n += 1;
+    }
+
+    let res = &s[start - 1..end];
+    Some(Solution::from(res.to_string()))
 }
 
 #[test]
