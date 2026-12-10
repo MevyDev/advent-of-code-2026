@@ -36,70 +36,32 @@ pub enum Solution {
     Usize(usize),
     Str(String),
 }
-impl From<i8> for Solution {
-    fn from(sol: i8) -> Self {
-        Self::I8(sol)
-    }
+macro_rules! impl_from_for_solution {
+    ( $( $ty:ty => $variant:ident ),* $(,)? ) => {
+        $(
+            impl From<$ty> for Solution {
+                fn from(sol: $ty) -> Self {
+                    Self::$variant(sol)
+                }
+            }
+        )*
+    };
 }
-impl From<i16> for Solution {
-    fn from(sol: i16) -> Self {
-        Self::I16(sol)
-    }
-}
-impl From<i32> for Solution {
-    fn from(sol: i32) -> Self {
-        Self::I32(sol)
-    }
-}
-impl From<i64> for Solution {
-    fn from(sol: i64) -> Self {
-        Self::I64(sol)
-    }
-}
-impl From<i128> for Solution {
-    fn from(sol: i128) -> Self {
-        Self::I128(sol)
-    }
-}
-impl From<isize> for Solution {
-    fn from(sol: isize) -> Self {
-        Self::Isize(sol)
-    }
-}
-impl From<u8> for Solution {
-    fn from(sol: u8) -> Self {
-        Self::U8(sol)
-    }
-}
-impl From<u16> for Solution {
-    fn from(sol: u16) -> Self {
-        Self::U16(sol)
-    }
-}
-impl From<u32> for Solution {
-    fn from(sol: u32) -> Self {
-        Self::U32(sol)
-    }
-}
-impl From<u64> for Solution {
-    fn from(sol: u64) -> Self {
-        Self::U64(sol)
-    }
-}
-impl From<u128> for Solution {
-    fn from(sol: u128) -> Self {
-        Self::U128(sol)
-    }
-}
-impl From<usize> for Solution {
-    fn from(sol: usize) -> Self {
-        Self::Usize(sol)
-    }
-}
-impl From<String> for Solution {
-    fn from(sol: String) -> Self {
-        Self::Str(sol)
-    }
+
+impl_from_for_solution! {
+    i8    => I8,
+    i16   => I16,
+    i32   => I32,
+    i64   => I64,
+    i128  => I128,
+    isize => Isize,
+    u8    => U8,
+    u16   => U16,
+    u32   => U32,
+    u64   => U64,
+    u128  => U128,
+    usize => Usize,
+    String => Str,
 }
 
 impl Display for Solution {
