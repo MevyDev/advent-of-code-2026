@@ -9,7 +9,7 @@ pub const DAY: Day = Day {
 };
 
 fn min_period(s: &str) -> i32 {
-    let s: Vec<char> = s.trim().chars().collect();
+    let s = s.trim().as_bytes();
     let mut a: Vec<u8> = Vec::with_capacity(100);
     for ln in 1..=s.len() {
         a.resize(ln, 0b111111u8);
@@ -17,12 +17,12 @@ fn min_period(s: &str) -> i32 {
         for i in 0..s.len() {
             let c = s[i];
             a[i % ln] &= match c {
-                'r' => 0b100000u8,
-                'o' => 0b010000u8,
-                'y' => 0b001000u8,
-                'g' => 0b000100u8,
-                'b' => 0b000010u8,
-                'v' => 0b000001u8,
+                b'r' => 0b100000u8,
+                b'o' => 0b010000u8,
+                b'y' => 0b001000u8,
+                b'g' => 0b000100u8,
+                b'b' => 0b000010u8,
+                b'v' => 0b000001u8,
                 _ => 0b111111u8,
             };
         }
