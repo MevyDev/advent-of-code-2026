@@ -2,6 +2,8 @@ mod days;
 
 use std::fmt::{Display, Formatter, Result};
 
+use std::time::Duration;
+
 use std::{fs::read_to_string, time::Instant};
 
 use clap::Parser;
@@ -124,6 +126,17 @@ pub struct Day {
     p2: fn(String) -> Option<Solution>,
 }
 
+fn report(part: u8, res: Option<Solution>, elapsed: Duration) {
+    if let Some(res) = &res {
+        println!("Part {part}:");
+        println!("    Answer: {res}");
+        println!("    Elapsed: {:?}", elapsed);
+    } else {
+        println!("Part {part}: Not Implemented!")
+    }
+    println!();
+}
+
 fn main() {
     let cli = Cli::parse();
 
@@ -161,37 +174,18 @@ fn main() {
                 continue;
             }
         };
-        let p1_f = day.p1;
-        let p2_f = day.p2;
-
-        let time = Instant::now();
-        let p1_res = p1_f(input.clone());
-        let p1_elapsed = time.elapsed();
-
-        let time = Instant::now();
-        let p2_res = p2_f(input);
-        let p2_elapsed = time.elapsed();
-
         println!("*****");
         println!("Day {d}: {name}");
         println!("*****");
         println!();
-        if let Some(res) = &p1_res {
-            println!("Part 1:");
-            println!("    Answer: {res}");
-            println!("    Elapsed: {:?}", p1_elapsed);
-        } else {
-            println!("Part 1: Not Implemented!")
-        }
-        println!();
-        if let Some(res) = &p2_res {
-            println!("Part 2:");
-            println!("    Answer: {res}");
-            println!("    Elapsed: {:?}", p2_elapsed);
-        } else {
-            println!("Part 2: Not Implemented!")
-        }
-        println!();
+
+        let p1_f = day.p1;
+        let p2_f = day.p2;
+
+        let time = Instant::now();
+        report(1, p1_f(input.clone()), time.elapsed());
+        let time = Instant::now();
+        report(2, p2_f(input.clone()), time.elapsed());
     }
 }
 
