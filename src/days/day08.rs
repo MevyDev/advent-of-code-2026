@@ -74,18 +74,15 @@ Password length: 8",
     assert_eq!(r, "dceacbed");
 }
 
-// TODO: make this faster
 fn nth_block(s: &Spec, i: u64) -> (u64, u64) {
-    let mut n: u64 = 0;
-    let mut m: u64 = s.len();
-    if m > i {
+    let len = s.len();
+    if len > i {
         return (0, 0);
     }
-    while m <= i {
-        n += 1;
-        m += n;
-    }
-    (n, m - n)
+    let k = i - len;
+    let r = (8 * k + 1).isqrt();
+    let n = r.div_ceil(2);
+    (n, len + (n * (n - 1) / 2))
 }
 
 fn get_char_at(s: &Spec, i: u64) -> char {
