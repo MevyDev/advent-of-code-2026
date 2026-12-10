@@ -210,10 +210,9 @@ fn part1(input: String) -> Option<Solution> {
     }
 
     let mut res: i64 = 0;
-    for i in 0..n {
-        for j in 0..m {
-            let t = grid[i][j];
-            let cost = tile_cost(t) * (1 + i as i32 + (j as i32 * 1000));
+    for (i, row) in grid.iter().enumerate() {
+        for (j, cell) in row.iter().enumerate() {
+            let cost = tile_cost(*cell) * (1 + i as i32 + (j as i32 * 1000));
             res += cost as i64;
         }
     }
