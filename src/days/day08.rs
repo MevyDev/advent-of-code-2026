@@ -50,7 +50,7 @@ fn parse_input(s: String) -> Spec {
 }
 
 fn part1(input: String) -> Option<Solution> {
-    let mut spec = parse_input(input);
+    let spec = parse_input(input);
 
     let mut res = String::new();
     for i in spec.i..spec.i + spec.len {
