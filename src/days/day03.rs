@@ -25,17 +25,12 @@ fn part1(input: String) -> Option<Solution> {
             if !grid[x1][y1] {
                 continue;
             }
-            let mut x2 = x1 + 1;
-            let mut y2 = y1 + 1;
-            while x2 < n && y2 < m {
-                if !grid[x2][y2] || !grid[x1][y2] || !grid[x2][y1] {
-                    x2 += 1;
-                    y2 += 1;
-                    continue;
+            for sz in 1..min(n - x1, m - y1) {
+                let x2 = x1 + sz;
+                let y2 = y1 + sz;
+                if grid[x2][y1] && grid[x2][y2] && grid[x1][y2] {
+                    res += 1;
                 }
-                res += 1;
-                x2 += 1;
-                y2 += 1;
             }
         }
     }
