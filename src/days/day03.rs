@@ -9,20 +9,26 @@ pub const DAY: Day = Day {
     p2: part2,
 };
 
+fn grid_parse(s: String) -> Vec<Vec<bool>> {
+    s.lines()
+        .map(|x| x.trim().chars().map(|x| x == '#').collect())
+        .collect()
+}
+
 fn part1(input: String) -> Option<Solution> {
-    let grid: Vec<Vec<char>> = input.lines().map(|x| x.trim().chars().collect()).collect();
+    let grid = grid_parse(input);
     let n = grid.len();
     let m = grid[0].len();
     let mut res = 0;
     for x1 in 0..n {
         for y1 in 0..m {
-            if grid[x1][y1] != '#' {
+            if !grid[x1][y1] {
                 continue;
             }
             let mut x2 = x1 + 1;
             let mut y2 = y1 + 1;
             while x2 < n && y2 < m {
-                if grid[x2][y2] != '#' || grid[x1][y2] != '#' || grid[x2][y1] != '#' {
+                if !grid[x2][y2] || !grid[x1][y2] || !grid[x2][y1] {
                     x2 += 1;
                     y2 += 1;
                     continue;
@@ -92,10 +98,7 @@ fn part1_ex() {
 }
 
 fn part2(input: String) -> Option<Solution> {
-    let grid: Vec<Vec<bool>> = input
-        .lines()
-        .map(|x| x.trim().chars().map(|x| x == '#').collect())
-        .collect();
+    let grid = grid_parse(input);
     let n = grid.len();
     let m = grid[0].len();
     let mut res = 0;
