@@ -11,7 +11,7 @@ pub const DAY: Day = Day {
 fn min_period(s: &str) -> i32 {
     let s = s.trim().as_bytes();
     let mut a: Vec<u8> = vec![0; s.len()];
-    for ln in 1..=s.len() {
+    'outer: for ln in 1..=s.len() {
         let a = &mut a[..ln];
         a.fill(0b111111u8);
         for (i, c) in s.iter().enumerate() {
@@ -25,10 +25,11 @@ fn min_period(s: &str) -> i32 {
                 b'v' => 0b000001u8,
                 _ => 0b111111u8,
             };
+            if a[j] == 0 {
+                continue 'outer;
+            }
         }
-        if !a.contains(&0) {
-            return ln as i32;
-        }
+        return ln as i32;
     }
     0
 }
