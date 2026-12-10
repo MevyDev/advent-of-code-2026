@@ -49,15 +49,18 @@ fn parse_input(s: String) -> Spec {
     Spec { s, i, len }
 }
 
+fn solve_spec_naive(s: &Spec) -> String {
+    let mut res = String::new();
+    for i in s.i..s.i + s.len {
+        res.push(get_char_at(s, i));
+    }
+    res
+}
+
 fn part1(input: String) -> Option<Solution> {
     let spec = parse_input(input);
 
-    let mut res = String::new();
-    for i in spec.i..spec.i + spec.len {
-        res.push(get_char_at(&spec, i));
-    }
-
-    Some(Solution::from(res))
+    Some(Solution::from(solve_spec_naive(&spec)))
 }
 
 #[test]
@@ -95,16 +98,19 @@ fn get_char_at(s: &Spec, i: u64) -> char {
     get_char_at(s, n + shift - 1)
 }
 
+fn solve_spec(s: &Spec) -> String {
+    let mut res = String::new();
+    for i in s.i..s.i + s.len {
+        res.push(get_char_at(s, i));
+    }
+    res
+}
+
 fn part2(input: String) -> Option<Solution> {
     let mut spec = parse_input(input);
     spec.i += 100_000_000_000_000;
 
-    let mut res = String::new();
-    for i in spec.i..spec.i + spec.len {
-        res.push(get_char_at(&spec, i));
-    }
-
-    Some(Solution::from(res))
+    Some(Solution::from(solve_spec(&spec)))
 }
 
 #[test]
