@@ -15,7 +15,8 @@ fn min_period(s: &str) -> i32 {
         a.resize(ln, 0b111111u8);
         a.fill(0b111111u8);
         for (i, c) in s.iter().enumerate() {
-            a[i % ln] &= match c {
+            let j = i % ln;
+            a[j] &= match c {
                 b'r' => 0b100000u8,
                 b'o' => 0b010000u8,
                 b'y' => 0b001000u8,
