@@ -9,22 +9,23 @@ pub const DAY: Day = Day {
 };
 
 fn min_period(s: &str) -> i32 {
-    let s = s.trim().as_bytes();
+    let byte_to_mask = |b: u8| match b {
+        b'r' => 0b100000u8,
+        b'o' => 0b010000u8,
+        b'y' => 0b001000u8,
+        b'g' => 0b000100u8,
+        b'b' => 0b000010u8,
+        b'v' => 0b000001u8,
+        _ => 0b111111u8,
+    };
+    let m: Vec<u8> = s.bytes().map(byte_to_mask).collect();
     let mut a: Vec<u8> = vec![0; s.len()];
     'outer: for ln in 1..=s.len() {
         let a = &mut a[..ln];
         a.fill(0b111111u8);
         let mut j = 0;
-        for c in s {
-            a[j] &= match c {
-                b'r' => 0b100000u8,
-                b'o' => 0b010000u8,
-                b'y' => 0b001000u8,
-                b'g' => 0b000100u8,
-                b'b' => 0b000010u8,
-                b'v' => 0b000001u8,
-                _ => 0b111111u8,
-            };
+        for b in &m {
+            a[j] &= b;
             if a[j] == 0 {
                 continue 'outer;
             }
