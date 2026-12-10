@@ -1,3 +1,5 @@
+use std::ops::Index;
+
 use crate::{Day, Solution};
 
 pub const DAY: Day = Day {
@@ -12,6 +14,12 @@ struct Spec {
     s: String,
     i: u64,
     len: u64,
+}
+
+impl Spec {
+    fn len(&self) -> u64 {
+        self.s.len() as u64
+    }
 }
 
 fn parse_input(s: String) -> Spec {
@@ -44,15 +52,12 @@ fn parse_input(s: String) -> Spec {
 fn part1(input: String) -> Option<Solution> {
     let mut spec = parse_input(input);
 
-    let mut n = 0;
-    while (spec.s.len() as u64) < spec.i + spec.len {
-        let sl = &spec.s[n..n + n + 1].to_string();
-        spec.s.extend(sl.chars().rev());
-        n += 1;
+    let mut res = String::new();
+    for i in spec.i..spec.i + spec.len {
+        res.push(get_char_at(&spec, i));
     }
 
-    let res = &spec.s[spec.i as usize..(spec.i + spec.len) as usize];
-    Some(Solution::from(res.to_string()))
+    Some(Solution::from(res))
 }
 
 #[test]
@@ -69,8 +74,40 @@ Password length: 8",
     assert_eq!(r, "dceacbed");
 }
 
-fn part2(_input: String) -> Option<Solution> {
-    None
+// TODO: make this faster
+fn nth_block(s: &Spec, i: u64) -> (u64, u64) {
+    let mut n: u64 = 0;
+    let mut m: u64 = s.len();
+    if m > i {
+        return (0, 0);
+    }
+    while m <= i {
+        n += 1;
+        m += n;
+    }
+    (n, m - n)
+}
+
+fn get_char_at(s: &Spec, i: u64) -> char {
+    let (n, j) = nth_block(s, i);
+    if n == 0 {
+        return s.s.chars().nth(i as usize).unwrap();
+    }
+    let shift = n - (i - j + 1);
+
+    get_char_at(s, n + shift - 1)
+}
+
+fn part2(input: String) -> Option<Solution> {
+    let mut spec = parse_input(input);
+    spec.i += 100_000_000_000_000;
+
+    let mut res = String::new();
+    for i in spec.i..spec.i + spec.len {
+        res.push(get_char_at(&spec, i));
+    }
+
+    Some(Solution::from(res))
 }
 
 #[test]
