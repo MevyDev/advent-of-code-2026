@@ -166,11 +166,11 @@ fn main() {
 
         let time = Instant::now();
         let p1_res = p1_f(input.clone());
-        let p1_elapsed = time.elapsed().as_micros();
+        let p1_elapsed = time.elapsed();
 
         let time = Instant::now();
         let p2_res = p2_f(input);
-        let p2_elapsed = time.elapsed().as_micros();
+        let p2_elapsed = time.elapsed();
 
         println!("*****");
         println!("Day {d}: {name}");
@@ -179,7 +179,7 @@ fn main() {
         if let Some(res) = &p1_res {
             println!("Part 1:");
             println!("    Answer: {res}");
-            println!("    Elapsed: {p1_elapsed} us");
+            println!("    Elapsed: {:?}", p1_elapsed);
         } else {
             println!("Part 1: Not Implemented!")
         }
@@ -187,7 +187,7 @@ fn main() {
         if let Some(res) = &p2_res {
             println!("Part 2:");
             println!("    Answer: {res}");
-            println!("    Elapsed: {p2_elapsed} us");
+            println!("    Elapsed: {:?}", p2_elapsed);
         } else {
             println!("Part 2: Not Implemented!")
         }
