@@ -14,8 +14,8 @@ fn min_period(s: &str) -> i32 {
     'outer: for ln in 1..=s.len() {
         let a = &mut a[..ln];
         a.fill(0b111111u8);
-        for (i, c) in s.iter().enumerate() {
-            let j = i % ln;
+        let mut j = 0;
+        for c in s {
             a[j] &= match c {
                 b'r' => 0b100000u8,
                 b'o' => 0b010000u8,
@@ -27,6 +27,10 @@ fn min_period(s: &str) -> i32 {
             };
             if a[j] == 0 {
                 continue 'outer;
+            }
+            j += 1;
+            if j == ln {
+                j = 0;
             }
         }
         return ln as i32;
