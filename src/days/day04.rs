@@ -10,9 +10,9 @@ pub const DAY: Day = Day {
 
 fn min_period(s: &str) -> i32 {
     let s = s.trim().as_bytes();
-    let mut a: Vec<u8> = Vec::with_capacity(100);
+    let mut a: Vec<u8> = vec![0; s.len()];
     for ln in 1..=s.len() {
-        a.resize(ln, 0b111111u8);
+        let a = &mut a[..ln];
         a.fill(0b111111u8);
         for (i, c) in s.iter().enumerate() {
             let j = i % ln;
