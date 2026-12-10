@@ -3,7 +3,7 @@ use std::collections::HashMap;
 
 pub const DAY: Day = Day {
     d: 7,
-    input: "input/day07.txt",
+    input: "src/input/day07.txt",
     name: "Lava Flows",
     p1: part1,
     p2: part2,

@@ -5,7 +5,7 @@ use crate::{Day, Solution};
 
 pub const DAY: Day = Day {
     d: 6,
-    input: "input/day06.txt",
+    input: "src/input/day06.txt",
     name: "Obscured Airfield",
     p1: part1,
     p2: part2,

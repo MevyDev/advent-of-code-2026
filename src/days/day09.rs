@@ -3,7 +3,7 @@ use arrayvec;
 
 pub const DAY: Day = Day {
     d: 9,
-    input: "input/day09.txt",
+    input: "src/input/day09.txt",
     name: "Peaceful Parlor",
     p1: part1,
     p2: part2,

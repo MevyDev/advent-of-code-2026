@@ -3,7 +3,7 @@ use std::cmp::min;
 
 pub const DAY: Day = Day {
     d: 3,
-    input: "input/day03.txt",
+    input: "src/input/day03.txt",
     name: "Foggy Forest",
     p1: part1,
     p2: part2,

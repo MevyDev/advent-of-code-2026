@@ -2,6 +2,8 @@ mod days;
 
 use std::fmt::{Display, Formatter, Result};
 
+use std::path::Path;
+
 use std::time::Duration;
 
 use std::{fs::read_to_string, time::Instant};
@@ -165,11 +167,11 @@ fn main() {
             continue;
         }
         let name = day.name;
-        let input_file = day.input;
-        let input = match read_to_string(input_file) {
+        let input_file = Path::new(env!("CARGO_MANIFEST_DIR")).join(day.input);
+        let input = match read_to_string(&input_file) {
             Ok(v) => v,
             Err(e) => {
-                eprintln!("error: opening the input file: {input_file}");
+                eprintln!("error: opening the input file: {}", input_file.display());
                 eprintln!("error: {e}");
                 continue;
             }
