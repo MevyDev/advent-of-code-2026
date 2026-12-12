@@ -37,7 +37,7 @@ impl Grid {
     }
 }
 
-fn get_graph(s: &str) -> Grid {
+fn get_grid(s: &str) -> Grid {
     let mut res = Grid::new();
     for l in s.lines().map(str::trim).filter(|l| !l.is_empty()) {
         if res.width == 0 {
@@ -82,9 +82,7 @@ fn bfs(g: &Grid, s: [u16; 2]) -> Option<([u16; 2], u32)> {
     None
 }
 
-fn solve_graph(s: &str) -> u64 {
-    let g = get_graph(s);
-
+fn solve_grid(g: &Grid) -> u64 {
     let mut res: u64 = 0;
     for robot in &g.robots {
         let c = bfs(&g, *robot).unwrap();
@@ -99,7 +97,7 @@ fn part1(input: String) -> Option<Solution> {
 
     let mut res: u64 = 1;
     for gs in graph_strings {
-        res *= solve_graph(gs);
+        res *= solve_grid(&get_grid(gs));
     }
 
     Some(Solution::from(res))
