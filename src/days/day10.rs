@@ -31,6 +31,10 @@ impl Grid {
             height: 0,
         }
     }
+
+    fn idx(&self, r: u16, c: u16) -> usize {
+        (r*self.width + c) as usize
+    }
 }
 
 fn get_graph(s: &str) -> Grid {
@@ -54,7 +58,7 @@ fn bfs(g: &Grid, s: [u16; 2]) -> Option<([u16; 2], u32)> {
     q.push_back((s, 0));
     while !q.is_empty() {
         let ([r, c], d) = q.pop_front().unwrap();
-        let i: usize = (r*g.width + c) as usize;
+        let i: usize = g.idx(r, c);
 
         if !g.is_walkable[i] {
             continue;
