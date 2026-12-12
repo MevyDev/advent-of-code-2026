@@ -128,7 +128,15 @@ pub struct Day {
     p2: fn(String) -> Option<Solution>,
 }
 
-fn report(part: u8, res: Option<Solution>, elapsed: Duration) {
+fn report(part: u8, res: Option<Solution>, elapsed: Duration, quiet: bool) {
+    if quiet {
+        if let Some(res) = &res {
+            println!("{res}");
+        } else {
+            println!("none");
+        }
+        return;
+    }
     if let Some(res) = &res {
         println!("Part {part}:");
         println!("    Answer: {res}");
@@ -178,10 +186,13 @@ fn main() {
                 continue;
             }
         };
-        println!("*****");
-        println!("Day {d}: {name}");
-        println!("*****");
-        println!();
+
+        if !cli.quiet {
+            println!("*****");
+            println!("Day {d}: {name}");
+            println!("*****");
+            println!();
+        }
 
         let p1_f = day.p1;
         let p2_f = day.p2;
@@ -192,24 +203,26 @@ fn main() {
         let r = p1_f(input.clone());
         let elapsed = time.elapsed();
         day_elapsed += elapsed;
-        report(1, r, elapsed);
+        report(1, r, elapsed, cli.quiet);
 
         let time = Instant::now();
         let r = p2_f(input.clone());
         let elapsed = time.elapsed();
-        report(2, r, elapsed);
         day_elapsed += elapsed;
+        report(2, r, elapsed, cli.quiet);
 
         elapsed_map.insert(d, day_elapsed);
     }
 
     let total_elapsed: Duration = elapsed_map.iter().map(|(_, v)| v).sum();
 
-    for p in elapsed_map {
-        println!("Day {} took of total time: {:.2}%", p.0, p.1.as_secs_f64() * 100.0 / total_elapsed.as_secs_f64());
-    }
+    if !cli.quiet {
+        for p in elapsed_map {
+            println!("Day {} took of total time: {:.2}%", p.0, p.1.as_secs_f64() * 100.0 / total_elapsed.as_secs_f64());
+        }
 
-    println!("All days took: {:#?}", total_elapsed);
+        println!("All days took: {:#?}", total_elapsed);
+    }
 }
 
 fn day_get(d: i32) -> Day {
