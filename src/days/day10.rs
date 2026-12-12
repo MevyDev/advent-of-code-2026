@@ -1,6 +1,7 @@
 use std::collections::{HashSet, VecDeque};
 
 use crate::{Day, Solution};
+use rustc_hash::FxHashSet;
 
 pub const DAY: Day = Day {
     d: 10,
@@ -177,7 +178,7 @@ fn part2_bfs(g: &Grid) -> Option<u32> {
         return Some(0);
     }
 
-    let mut vis: HashSet<State> = HashSet::new();
+    let mut vis: FxHashSet<State> = FxHashSet::default();
     vis.insert(start_state);
     let mut q: VecDeque<(State, u32)> = VecDeque::new();
     q.push_back((start_state, 0));
