@@ -135,10 +135,7 @@ fn part2_bfs(g: &Grid) -> Option<u32> {
     let k = g.robots.len();
 
     let is_goal = |s: &State| {
-        for i in s[..k].iter() {
-            if !g.is_exit[*i as usize] {return false;}
-        }
-        true
+        s.iter().take(k).all(|&p| g.is_exit[p as usize])
     };
 
     let mut rc_table: Vec<(u16, u16)> = vec![(0, 0); g.is_walkable.len()];
