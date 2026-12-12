@@ -118,7 +118,7 @@ fn part2_ex() {
 Password start: 60
 Password length: 8",
     );
-    let r: String = match part1(s).unwrap() {
+    let r: String = match part2(s).unwrap() {
         Solution::Str(s) => s,
         _ => String::from(""),
     };
