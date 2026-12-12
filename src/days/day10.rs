@@ -173,14 +173,15 @@ fn part2_bfs(g: &Grid) -> Option<u32> {
     q.push_back((start_state, 0));
     while !q.is_empty() {
         let (s, d) = q.pop_front().unwrap();
-        if is_goal(&s) {
-            return Some(d);
-        }
         for i in 0..4 {
             let ns = step(&s, i);
             if vis.contains(&ns) {continue;}
-            vis.insert(ns);
-            q.push_back((ns, d+1));
+            if vis.insert(ns) {
+                if is_goal(&ns) {
+                    return Some(d);
+                }
+                q.push_back((ns, d+1));
+            }
         }
     }
 
