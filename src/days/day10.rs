@@ -10,6 +10,8 @@ pub const DAY: Day = Day {
     p2: part2,
 };
 
+pub const MAX_K: usize = 12;
+
 pub const DR: [i8; 4] = [0, 1, 0, -1];
 pub const DC: [i8; 4] = [1, 0, -1, 0];
 
@@ -138,11 +140,11 @@ fn part1_ex() {
 
 fn part2_bfs(g: &Grid) -> Option<u32> {
 
-    type State = Box<[u16]>;
+    type State = [u16; MAX_K];
     let k = g.robots.len();
 
     let is_goal = |s: &State| {
-        for i in s {
+        for i in s[..k].iter() {
             if !g.is_exit[*i as usize] {return false;}
         }
         true
@@ -150,7 +152,7 @@ fn part2_bfs(g: &Grid) -> Option<u32> {
 
     let step = |s: &State, di: usize| {
         let (dr, dc) = (DR[di], DC[di]);
-        let mut ns: State = vec![0; k].into_boxed_slice();
+        let mut ns: State = [0; MAX_K];
         for i in 0..k {
             let (r, c) = (s[i]/g.width, s[i]%g.width);
             let nr: u16 = (r as i16).wrapping_add(dr as i16) as u16;
@@ -161,7 +163,7 @@ fn part2_bfs(g: &Grid) -> Option<u32> {
         ns
     };
 
-    let mut start_state: State = vec![0; k].into_boxed_slice();
+    let mut start_state: State = [0; MAX_K];
     for (i, r) in g.robots.iter().enumerate() {
         start_state[i] = g.idx(r[0], r[1]);
     }
@@ -177,7 +179,7 @@ fn part2_bfs(g: &Grid) -> Option<u32> {
         for i in 0..4 {
             let ns = step(&s, i);
             if vis.contains(&ns) {continue;}
-            vis.insert(ns.clone());
+            vis.insert(ns);
             q.push_back((ns, d+1));
         }
     }
