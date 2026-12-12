@@ -1,4 +1,4 @@
-use std::collections::VecDeque;
+use std::collections::{HashSet, VecDeque};
 
 use crate::{Day, Solution};
 
@@ -32,8 +32,8 @@ impl Grid {
         }
     }
 
-    fn idx(&self, r: u16, c: u16) -> usize {
-        (r*self.width + c) as usize
+    fn idx(&self, r: u16, c: u16) -> u16 {
+        (r*self.width + c)
     }
 }
 
@@ -58,7 +58,7 @@ fn bfs(g: &Grid, s: [u16; 2]) -> Option<([u16; 2], u32)> {
     q.push_back((s, 0));
     while !q.is_empty() {
         let ([r, c], d) = q.pop_front().unwrap();
-        let i: usize = g.idx(r, c);
+        let i: usize = g.idx(r, c) as usize;
 
         if !g.is_walkable[i] {
             continue;
@@ -136,6 +136,96 @@ fn part1_ex() {
     assert_eq!(r, 48384);
 }
 
-fn part2(_input: String) -> Option<Solution> {
+fn part2_bfs(g: &Grid) -> Option<u32> {
+
+    type State = Box<[u16]>;
+    let k = g.robots.len();
+
+    let is_goal = |s: &State| {
+        for i in s {
+            if !g.is_exit[*i as usize] {return false;}
+        }
+        true
+    };
+
+    let step = |s: &State, di: usize| {
+        let (dr, dc) = (DR[di], DC[di]);
+        let mut ns: State = vec![0; k].into_boxed_slice();
+        for i in 0..k {
+            let (r, c) = (s[i]/g.width, s[i]%g.width);
+            let nr: u16 = (r as i16).wrapping_add(dr as i16) as u16;
+            let nc: u16 = (c as i16).wrapping_add(dc as i16) as u16;
+            let t = g.idx(nr, nc);
+            ns[i] = if g.is_walkable[t as usize] {t} else {s[i]};
+        }
+        ns
+    };
+
+    let mut start_state: State = vec![0; k].into_boxed_slice();
+    for (i, r) in g.robots.iter().enumerate() {
+        start_state[i] = g.idx(r[0], r[1]);
+    }
+
+    let mut vis: HashSet<State> = HashSet::new();
+    let mut q: VecDeque<(State, u32)> = VecDeque::new();
+    q.push_back((start_state, 0));
+    while !q.is_empty() {
+        let (s, d) = q.pop_front().unwrap();
+        if is_goal(&s) {
+            return Some(d);
+        }
+        for i in 0..4 {
+            let ns = step(&s, i);
+            if vis.contains(&ns) {continue;}
+            vis.insert(ns.clone());
+            q.push_back((ns, d+1));
+        }
+    }
+
     None
+}
+
+fn part2(input: String) -> Option<Solution> {
+    let graph_strings: Vec<&str> = input.split("\n\n").filter(|g| !g.is_empty()).collect();
+
+    let mut res: u64 = 1;
+    for g in graph_strings {
+        let g = get_grid(g);
+
+        res *= part2_bfs(&g).unwrap() as u64;
+    }
+
+    Some(Solution::from(res))
+}
+#[test]
+fn part2_ex() {
+    let s = String::from(
+        "###################
+#@#...#@....#@....#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
+
+#########################
+#@..#.#@....#@..#.#@....#
+#.###.#.#####.#.#.#####.#
+#.....#.#...#.#.#.#.#...#
+#####.#.#.###.###.#.#.###
+#....S#....S#....S#....S#
+#########################
+
+#########################
+#@..#...#@....#.#@......#
+#.#.#.#.#.#####.#.#.#####
+#.#...#.#.#.....#.#.....#
+#.#######.#.###.#.#####.#
+#...#...#.#...#.#.#...#.#
+#.#.#.###.###.#.#.###.#.#
+#.#....S#.....#S#...#..S#
+#########################",
+    );
+    let r = part2(s).unwrap();
+    assert_eq!(r, 11424);
 }
