@@ -1,4 +1,4 @@
-use std::collections::{HashSet, VecDeque};
+use std::collections::VecDeque;
 
 use crate::{Day, Solution};
 
@@ -10,13 +10,15 @@ pub const DAY: Day = Day {
     p2: part2,
 };
 
-pub const DIRS: [[i32; 2]; 4] = [[-1, 0], [0, -1], [0, 1], [1, 0]];
+pub const DR: [i8; 4] = [0, 1, 0, -1];
+pub const DC: [i8; 4] = [1, 0, -1, 0];
+
 
 #[derive(Copy, Clone, Eq, PartialEq)]
 enum Tile {
     Path,
     Wall,
-    Start,
+    Robot,
     End,
 }
 
@@ -25,84 +27,80 @@ impl Tile {
         match b {
             b'#' => Tile::Wall,
             b'.' => Tile::Path,
-            b'S' => Tile::Start,
-            b'@' => Tile::End,
-            _ => unreachable!(),
+            b'@' => Tile::Robot,
+            b'S' => Tile::End,
+            _ => panic!("Unexpected tile byte {}", b),
         }
     }
 }
 
-fn get_graph(s: &str) -> Vec<Vec<Tile>> {
-    let res: Vec<Vec<Tile>> = s
-        .lines()
-        .filter(|l| !l.is_empty())
-        .map(|l| l.trim().bytes().map(Tile::from).collect())
-        .collect();
-    for r in &res {
-        assert_eq!(r.len(), res[0].len());
+struct Grid {
+    tiles: Vec<Tile>,
+    width: u16,
+    height: u16,
+}
+
+fn get_graph(s: &str) -> Grid {
+    let mut res = Grid{
+        tiles: Vec::new(),
+        width: 0,
+        height: 0,
+    };
+    for l in s.lines().map(str::trim).filter(|l| !l.is_empty()) {
+        if res.width == 0 {
+            res.width = l.len() as u16;
+        }
+        assert_eq!(res.width, l.len() as u16);
+        res.tiles.extend(l.bytes().map(Tile::from));
     }
+    res.height = res.tiles.len() as u16;
     res
 }
 
-fn bfs(g: &[Vec<Tile>], s: [i32; 2]) -> ([i32; 2], i32) {
-    let n = g.len();
-    let m = g[0].len();
-
-    let in_bounds = |x: i32, y: i32| x >= 0 && x < n as i32 && y >= 0 && y < m as i32;
-
-    let mut q: VecDeque<([i32; 2], i32)> = VecDeque::new();
+fn bfs(g: &Grid, s: [u16; 2]) -> Option<([u16; 2], u32)> {
+    let mut vis: Vec<bool> = vec![false; g.tiles.len()];
+    let mut q: VecDeque<([u16; 2], u32)> = VecDeque::new();
     q.push_back((s, 0));
-
-    let mut vis: HashSet<[i32; 2]> = HashSet::new();
     while !q.is_empty() {
-        let ([x, y], d) = *q.front().unwrap();
-        q.pop_front();
+        let ([r, c], d) = q.pop_front().unwrap();
+        let i: usize = (r*g.width + c) as usize;
 
-        let t = g[x as usize][y as usize];
-        match t {
-            Tile::Wall => {
-                continue;
-            }
-            Tile::End => {
-                return ([x, y], d);
-            }
+        if vis[i] { continue; }
+        vis[i] = true;
+
+        match g.tiles[i] {
+            Tile::Wall => continue,
+            Tile::End => return Some(([r, c], d)),
             _ => {}
         }
-        if vis.contains(&[x, y]) {
-            continue;
-        }
-        vis.insert([x, y]);
 
-        for [dx, dy] in DIRS.iter() {
-            let nx = x + dx;
-            let ny = y + dy;
-            if !in_bounds(nx, ny) {
+        for (dr, dc) in DR.iter().zip(DC.iter()) {
+            let nr: u16 = (r as i16).wrapping_add(*dr as i16) as u16;
+            let nc: u16 = (c as i16).wrapping_add(*dc as i16) as u16;
+            if (nr >= g.height) | (nc >= g.width) {
                 continue;
             }
-            q.push_back(([nx, ny], d + 1));
+            q.push_back(([nr, nc], d + 1));
         }
     }
 
-    ([-1, -1], 0)
+    None
 }
 
-fn solve_graph(s: &str) -> i64 {
+fn solve_graph(s: &str) -> u64 {
     let g = get_graph(s);
 
-    let mut starts: Vec<[i32; 2]> = Vec::new();
-    for (x, row) in g.iter().enumerate() {
-        for (y, cell) in row.iter().enumerate() {
-            if *cell == Tile::Start {
-                starts.push([x as i32, y as i32]);
-            }
+    let mut robots: Vec<[u16; 2]> = Vec::new();
+    for (i, tile) in g.tiles.iter().enumerate() {
+        if *tile == Tile::Robot {
+            robots.push([i as u16/g.width, i as u16 % g.width]);
         }
     }
 
-    let mut res: i64 = 0;
-    for s in starts {
-        let c = bfs(&g, s);
-        assert!(c.0[0] != -1);
-        res += c.1 as i64;
+    let mut res: u64 = 0;
+    for robot in robots {
+        let c = bfs(&g, robot).unwrap();
+        res += c.1 as u64;
     }
 
     res
@@ -111,7 +109,7 @@ fn solve_graph(s: &str) -> i64 {
 fn part1(input: String) -> Option<Solution> {
     let graph_strings: Vec<&str> = input.split("\n\n").filter(|g| !g.is_empty()).collect();
 
-    let mut res: i64 = 1;
+    let mut res: u64 = 1;
     for gs in graph_strings {
         res *= solve_graph(gs);
     }
