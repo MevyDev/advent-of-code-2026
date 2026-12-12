@@ -27,7 +27,7 @@ struct Grid {
 
 impl Grid {
     fn idx(&self, r: u16, c: u16) -> u16 {
-        r*self.width + c
+        r * self.width + c
     }
 }
 
@@ -40,7 +40,12 @@ fn get_grid(s: &str) -> Grid {
         assert_eq!(res.width, l.len() as u16);
         res.is_exit.extend(l.bytes().map(|b| b == b'S'));
         res.is_walkable.extend(l.bytes().map(|b| b != b'#'));
-        res.robots.extend(l.bytes().enumerate().filter(|(_, b)| *b == b'@').map(|(i, _)| [res.height, i as u16]));
+        res.robots.extend(
+            l.bytes()
+                .enumerate()
+                .filter(|(_, b)| *b == b'@')
+                .map(|(i, _)| [res.height, i as u16]),
+        );
         res.height += 1;
     }
     res
@@ -59,7 +64,9 @@ fn bfs(g: &Grid, s: [u16; 2]) -> Option<([u16; 2], u32)> {
             return Some(([r, c], d));
         }
 
-        if vis[i] { continue; }
+        if vis[i] {
+            continue;
+        }
         vis[i] = true;
 
         for (dr, dc) in DR.iter().zip(DC.iter()) {
@@ -78,7 +85,7 @@ fn bfs(g: &Grid, s: [u16; 2]) -> Option<([u16; 2], u32)> {
 fn solve_grid(g: &Grid) -> u64 {
     let mut res: u64 = 0;
     for robot in &g.robots {
-        let c = bfs(&g, *robot).unwrap();
+        let c = bfs(g, *robot).unwrap();
         res += c.1 as u64;
     }
 
@@ -130,17 +137,14 @@ fn part1_ex() {
 }
 
 fn part2_bfs(g: &Grid) -> Option<u32> {
-
     type State = [u16; MAX_K];
     let k = g.robots.len();
 
-    let is_goal = |s: &State| {
-        s.iter().take(k).all(|&p| g.is_exit[p as usize])
-    };
+    let is_goal = |s: &State| s.iter().take(k).all(|&p| g.is_exit[p as usize]);
 
     let mut rc_table: Vec<(u16, u16)> = vec![(0, 0); g.is_walkable.len()];
     for i in 0..g.is_walkable.len() as u16 {
-        rc_table[i as usize] = (i/g.width, i%g.width);
+        rc_table[i as usize] = (i / g.width, i % g.width);
     }
 
     let step = |s: &State, di: usize| {
@@ -151,7 +155,7 @@ fn part2_bfs(g: &Grid) -> Option<u32> {
             let nr: u16 = (r as i16).wrapping_add(dr as i16) as u16;
             let nc: u16 = (c as i16).wrapping_add(dc as i16) as u16;
             let t = g.idx(nr, nc);
-            ns[i] = if g.is_walkable[t as usize] {t} else {s[i]};
+            ns[i] = if g.is_walkable[t as usize] { t } else { s[i] };
         }
         ns
     };
@@ -174,9 +178,9 @@ fn part2_bfs(g: &Grid) -> Option<u32> {
             let ns = step(&s, i);
             if vis.insert(ns) {
                 if is_goal(&ns) {
-                    return Some(d+1);
+                    return Some(d + 1);
                 }
-                q.push_back((ns, d+1));
+                q.push_back((ns, d + 1));
             }
         }
     }
