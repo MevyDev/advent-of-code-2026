@@ -1,5 +1,7 @@
 use crate::{Day, Solution};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use z3;
+use z3::ast::Real;
 
 pub const DAY: Day = Day {
     d: 7,
@@ -111,6 +113,88 @@ D is between E and B",
     assert_eq!(r, "10185,13797");
 }
 
-fn part2(_input: String) -> Option<Solution> {
+#[derive(Clone, Debug)]
+struct Point {
+    x: Real,
+    y: Real,
+}
+
+impl Point {
+    fn new(name: &str) -> Point {
+        Point {
+            x: Real::new_const(format!("{name}_x")),
+            y: Real::new_const(format!("{name}_y")),
+        }
+    }
+}
+
+fn part2(input: String) -> Option<Solution> {
+    let specs = make_specs(input);
+
+    let mut all_points: HashSet<String> = HashSet::new();
+    for spec in &specs {
+        match spec {
+            Spec::Between(a, b, c) => {
+                all_points.insert(a.clone());
+                all_points.insert(b.clone());
+                all_points.insert(c.clone());
+            }
+            Spec::At(a, _, _) => _ = all_points.insert(a.clone()),
+            Spec::Shift(a, _, _, b) => {
+                all_points.insert(a.clone());
+                all_points.insert(b.clone());
+            }
+        }
+    }
+
+    let mut points: HashMap<String, Point> = HashMap::new();
+    for ps in all_points {
+        let p = Point::new(&ps);
+        points.insert(ps, p);
+    }
+
+    let s = z3::Solver::new();
+
+    for spec in specs {
+        match spec {
+            Spec::At(p, x, y) => {
+                let p = &points[&p];
+                s.assert(p.x.eq(Real::from_rational(x as i64, 1)));
+                s.assert(p.y.eq(Real::from_rational(y as i64, 1)));
+            }
+            Spec::Shift(p1, x, y, p2) => {
+                let p1 = &points[&p1];
+                let p2 = &points[&p2];
+                s.assert(p1.x.eq(&p2.x + Real::from_rational(x as i64, 1)));
+                s.assert(p1.y.eq(&p2.y + Real::from_rational(y as i64, 1)));
+            }
+            Spec::Between(p1, p2, p3) => {
+                let p1 = &points[&p1];
+                let p2 = &points[&p2];
+                let p3 = &points[&p3];
+                let two = z3::ast::Real::from_rational(2, 1);
+                s.assert((&p1.x * &two).eq(&p2.x + &p3.x));
+                s.assert((&p1.y * &two).eq(&p2.y + &p3.y));
+            }
+        }
+    }
+
+    if s.check() == z3::SatResult::Sat {
+        let m = s.get_model().unwrap();
+        let x = m
+            .eval(&points["X"].x, true)
+            .unwrap()
+            .as_rational()
+            .unwrap()
+            .0;
+        let y = m
+            .eval(&points["X"].y, true)
+            .unwrap()
+            .as_rational()
+            .unwrap()
+            .0;
+        return Some(Solution::from(format!("{x},{y}")));
+    }
+
     None
 }
