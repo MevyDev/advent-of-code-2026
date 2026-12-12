@@ -1,5 +1,3 @@
-use std::ops::Index;
-
 use crate::{Day, Solution};
 
 pub const DAY: Day = Day {

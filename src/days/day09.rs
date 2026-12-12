@@ -1,6 +1,4 @@
 use crate::{Day, Solution};
-use arrayvec;
-
 pub const DAY: Day = Day {
     d: 9,
     input: "src/input/day09.txt",
@@ -255,6 +253,6 @@ L...#...-.
     assert_eq!(r, 1853455);
 }
 
-fn part2(input: String) -> Option<Solution> {
+fn part2(_input: String) -> Option<Solution> {
     None
 }

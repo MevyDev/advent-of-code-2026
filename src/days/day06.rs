@@ -1,8 +1,5 @@
-use arrayvec::ArrayVec;
 use std::{
     collections::{HashMap, HashSet, VecDeque},
-    hash::Hash,
-    mem::swap,
 };
 
 use crate::{Day, Solution};
