@@ -33,7 +33,7 @@ impl Grid {
     }
 
     fn idx(&self, r: u16, c: u16) -> u16 {
-        (r*self.width + c)
+        r*self.width + c
     }
 }
 
