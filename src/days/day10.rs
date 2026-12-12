@@ -50,8 +50,7 @@ fn bfs(g: &Grid, s: [u16; 2]) -> Option<([u16; 2], u32)> {
     let mut vis: Vec<bool> = vec![false; g.is_walkable.len()];
     let mut q: VecDeque<([u16; 2], u32)> = VecDeque::new();
     q.push_back((s, 0));
-    while !q.is_empty() {
-        let ([r, c], d) = q.pop_front().unwrap();
+    while let Some(([r, c], d)) = q.pop_front() {
         let i: usize = g.idx(r, c) as usize;
 
         if !g.is_walkable[i] {
@@ -173,8 +172,7 @@ fn part2_bfs(g: &Grid) -> Option<u32> {
     vis.insert(start_state);
     let mut q: VecDeque<(State, u32)> = VecDeque::new();
     q.push_back((start_state, 0));
-    while !q.is_empty() {
-        let (s, d) = q.pop_front().unwrap();
+    while let Some((s, d)) = q.pop_front() {
         for i in 0..4 {
             let ns = step(&s, i);
             if vis.insert(ns) {
