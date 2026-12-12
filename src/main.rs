@@ -7,7 +7,7 @@ use std::path::Path;
 use std::time::Duration;
 
 use std::{fs::read_to_string, time::Instant};
-
+use std::collections::BTreeMap;
 use clap::Parser;
 
 use days::{day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12};
@@ -160,6 +160,8 @@ fn main() {
         cli.days
     };
 
+    let mut elapsed_map: BTreeMap<i32, Duration> = BTreeMap::new();
+
     for day in days_to_run {
         let day = day_get(day);
         let d = day.d;
@@ -184,11 +186,30 @@ fn main() {
         let p1_f = day.p1;
         let p2_f = day.p2;
 
+        let mut day_elapsed = Duration::default();
+
         let time = Instant::now();
-        report(1, p1_f(input.clone()), time.elapsed());
+        let r = p1_f(input.clone());
+        let elapsed = time.elapsed();
+        day_elapsed += elapsed;
+        report(1, r, elapsed);
+
         let time = Instant::now();
-        report(2, p2_f(input.clone()), time.elapsed());
+        let r = p2_f(input.clone());
+        let elapsed = time.elapsed();
+        report(2, r, elapsed);
+        day_elapsed += elapsed;
+
+        elapsed_map.insert(d, day_elapsed);
     }
+
+    let total_elapsed: Duration = elapsed_map.iter().map(|(_, v)| v).sum();
+
+    for p in elapsed_map {
+        println!("Day {} took of total time: {:.2}%", p.0, p.1.as_secs_f64() * 100.0 / total_elapsed.as_secs_f64());
+    }
+
+    println!("All days took: {:#?}", total_elapsed);
 }
 
 fn day_get(d: i32) -> Day {
