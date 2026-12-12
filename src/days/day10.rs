@@ -173,7 +173,12 @@ fn part2_bfs(g: &Grid) -> Option<u32> {
         start_state[i] = g.idx(r[0], r[1]);
     }
 
+    if is_goal(&start_state) {
+        return Some(0);
+    }
+
     let mut vis: HashSet<State> = HashSet::new();
+    vis.insert(start_state);
     let mut q: VecDeque<(State, u32)> = VecDeque::new();
     q.push_back((start_state, 0));
     while !q.is_empty() {
