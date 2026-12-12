@@ -1,4 +1,4 @@
-use std::collections::{HashSet, VecDeque};
+use std::collections::VecDeque;
 
 use crate::{Day, Solution};
 use rustc_hash::FxHashSet;
@@ -16,6 +16,7 @@ pub const MAX_K: usize = 12;
 pub const DR: [i8; 4] = [0, 1, 0, -1];
 pub const DC: [i8; 4] = [1, 0, -1, 0];
 
+#[derive(Default)]
 struct Grid {
     is_walkable: Vec<bool>,
     is_exit: Vec<bool>,
@@ -25,23 +26,13 @@ struct Grid {
 }
 
 impl Grid {
-    fn new() -> Grid {
-        Grid{
-            is_walkable: Vec::new(),
-            is_exit: Vec::new(),
-            robots: Vec::new(),
-            width: 0,
-            height: 0,
-        }
-    }
-
     fn idx(&self, r: u16, c: u16) -> u16 {
         r*self.width + c
     }
 }
 
 fn get_grid(s: &str) -> Grid {
-    let mut res = Grid::new();
+    let mut res = Grid::default();
     for l in s.lines().map(str::trim).filter(|l| !l.is_empty()) {
         if res.width == 0 {
             res.width = l.len() as u16;
