@@ -150,11 +150,16 @@ fn part2_bfs(g: &Grid) -> Option<u32> {
         true
     };
 
+    let mut rc_table: Vec<(u16, u16)> = vec![(0, 0); g.is_walkable.len()];
+    for i in 0..g.is_walkable.len() as u16 {
+        rc_table[i as usize] = (i/g.width, i%g.width);
+    }
+
     let step = |s: &State, di: usize| {
         let (dr, dc) = (DR[di], DC[di]);
         let mut ns: State = [0; MAX_K];
         for i in 0..k {
-            let (r, c) = (s[i]/g.width, s[i]%g.width);
+            let (r, c) = rc_table[s[i] as usize];
             let nr: u16 = (r as i16).wrapping_add(dr as i16) as u16;
             let nc: u16 = (c as i16).wrapping_add(dc as i16) as u16;
             let t = g.idx(nr, nc);
@@ -175,10 +180,9 @@ fn part2_bfs(g: &Grid) -> Option<u32> {
         let (s, d) = q.pop_front().unwrap();
         for i in 0..4 {
             let ns = step(&s, i);
-            if vis.contains(&ns) {continue;}
             if vis.insert(ns) {
                 if is_goal(&ns) {
-                    return Some(d);
+                    return Some(d+1);
                 }
                 q.push_back((ns, d+1));
             }
