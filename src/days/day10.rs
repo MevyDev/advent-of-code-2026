@@ -96,10 +96,11 @@ fn solve_grid(g: &Grid) -> u64 {
 fn part1(input: String) -> Option<Solution> {
     let graph_strings: Vec<&str> = input.split("\n\n").filter(|g| !g.is_empty()).collect();
 
-    let mut res: u64 = 1;
-    for gs in graph_strings {
-        res *= solve_grid(&get_grid(gs));
-    }
+    let res: u64 = graph_strings
+        .iter()
+        .map(|s| get_grid(s))
+        .map(|g| solve_grid(&g))
+        .product();
 
     Some(Solution::from(res))
 }
@@ -300,12 +301,11 @@ fn part2_astar(g: &Grid) -> Option<u32> {
 fn part2(input: String) -> Option<Solution> {
     let graph_strings: Vec<&str> = input.split("\n\n").filter(|g| !g.is_empty()).collect();
 
-    let mut res: u64 = 1;
-    for g in graph_strings {
-        let g = get_grid(g);
-
-        res *= part2_astar(&g).unwrap() as u64;
-    }
+    let res: u64 = graph_strings
+        .iter()
+        .map(|s| get_grid(s))
+        .map(|g| part2_astar(&g).unwrap() as u64)
+        .product();
 
     Some(Solution::from(res))
 }
