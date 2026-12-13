@@ -1,3 +1,4 @@
+use rayon::prelude::*;
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, VecDeque};
 
@@ -302,7 +303,7 @@ fn part2(input: String) -> Option<Solution> {
     let graph_strings: Vec<&str> = input.split("\n\n").filter(|g| !g.is_empty()).collect();
 
     let res: u64 = graph_strings
-        .iter()
+        .par_iter()
         .map(|s| get_grid(s))
         .map(|g| part2_astar(&g).unwrap() as u64)
         .product();
