@@ -62,43 +62,31 @@ fn tile_grid_get(s: String) -> Vec<Vec<Tile>> {
 
 fn tile_can_dir(t: Tile, d: Dir) -> bool {
     match d {
-        Dir::Left => match t {
-            Tile::LeftUp | Tile::LeftDown | Tile::LeftRight | Tile::Broken => true,
-            _ => false,
-        },
-        Dir::Down => match t {
-            Tile::RightDown | Tile::TopDown | Tile::LeftDown | Tile::Broken => true,
-            _ => false,
-        },
-        Dir::Up => match t {
-            Tile::LeftUp | Tile::RightUp | Tile::TopDown | Tile::Broken => true,
-            _ => false,
-        },
-        Dir::Right => match t {
-            Tile::RightDown | Tile::RightUp | Tile::LeftRight | Tile::Broken => true,
-            _ => false,
-        },
+        Dir::Left => matches!(
+            t,
+            Tile::LeftUp | Tile::LeftDown | Tile::LeftRight | Tile::Broken
+        ),
+        Dir::Down => matches!(
+            t,
+            Tile::RightDown | Tile::TopDown | Tile::LeftDown | Tile::Broken
+        ),
+        Dir::Up => matches!(
+            t,
+            Tile::LeftUp | Tile::RightUp | Tile::TopDown | Tile::Broken
+        ),
+        Dir::Right => matches!(
+            t,
+            Tile::RightDown | Tile::RightUp | Tile::LeftRight | Tile::Broken
+        ),
     }
 }
 
 fn tile_does_dir(t: Tile, d: Dir) -> bool {
     match d {
-        Dir::Left => match t {
-            Tile::LeftUp | Tile::LeftDown | Tile::LeftRight => true,
-            _ => false,
-        },
-        Dir::Down => match t {
-            Tile::RightDown | Tile::TopDown | Tile::LeftDown => true,
-            _ => false,
-        },
-        Dir::Up => match t {
-            Tile::LeftUp | Tile::RightUp | Tile::TopDown => true,
-            _ => false,
-        },
-        Dir::Right => match t {
-            Tile::RightDown | Tile::RightUp | Tile::LeftRight => true,
-            _ => false,
-        },
+        Dir::Left => matches!(t, Tile::LeftUp | Tile::LeftDown | Tile::LeftRight),
+        Dir::Down => matches!(t, Tile::RightDown | Tile::TopDown | Tile::LeftDown),
+        Dir::Up => matches!(t, Tile::LeftUp | Tile::RightUp | Tile::TopDown),
+        Dir::Right => matches!(t, Tile::RightDown | Tile::RightUp | Tile::LeftRight),
     }
 }
 
