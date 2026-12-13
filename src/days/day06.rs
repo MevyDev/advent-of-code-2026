@@ -1,6 +1,4 @@
-use std::{
-    collections::{HashMap, HashSet, VecDeque},
-};
+use std::collections::{HashMap, HashSet, VecDeque};
 
 use crate::{Day, Solution};
 
@@ -172,9 +170,7 @@ fn grid_rotate(g: &mut [Vec<i32>]) {
     let n = g.len();
     for i in 0..n {
         for j in (i + 1)..n {
-            let tmp: i32 = g[i][j];
-            g[i][j] = g[j][i];
-            g[j][i] = tmp;
+            (g[i][j], g[j][i]) = (g[j][i], g[i][j]);
         }
     }
     // 2. reverse each row
