@@ -9,9 +9,9 @@ pub const DAY: Day = Day {
 };
 
 fn part1(_input: String) -> Option<Solution> {
-    return None;
+    None
 }
 
 fn part2(_input: String) -> Option<Solution> {
-    return None;
+    None
 }
