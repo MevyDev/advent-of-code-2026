@@ -166,6 +166,7 @@ fn grid_flip(g: &mut [Vec<i32>]) {
     }
 }
 
+#[allow(clippy::needless_range_loop)]
 fn grid_rotate(g: &mut [Vec<i32>]) {
     let n = g.len();
     for i in 0..n {
