@@ -1,7 +1,8 @@
-use std::collections::VecDeque;
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, VecDeque};
 
 use crate::{Day, Solution};
-use rustc_hash::FxHashSet;
+use rustc_hash::{FxHashMap, FxHashSet};
 
 pub const DAY: Day = Day {
     d: 10,
@@ -136,6 +137,7 @@ fn part1_ex() {
     assert_eq!(r, 48384);
 }
 
+#[allow(unused)]
 fn part2_bfs(g: &Grid) -> Option<u32> {
     type State = [u16; MAX_K];
     let k = g.robots.len();
@@ -188,6 +190,113 @@ fn part2_bfs(g: &Grid) -> Option<u32> {
     None
 }
 
+fn distance_grid(g: &Grid) -> Vec<u16> {
+    let mut res = vec![0u16; g.is_walkable.len()];
+    let mut vis = vec![false; g.is_walkable.len()];
+
+    let exits: Vec<u16> = g
+        .is_exit
+        .iter()
+        .enumerate()
+        .filter(|(_, b)| **b)
+        .map(|(i, _)| i as u16)
+        .collect();
+
+    let mut q: VecDeque<([u16; 2], u16)> = VecDeque::new();
+    for e in exits {
+        q.push_back(([e / g.width, e % g.width], 0));
+    }
+    while let Some(([r, c], d)) = q.pop_front() {
+        let i: usize = g.idx(r, c) as usize;
+
+        if !g.is_walkable[i] || vis[i] {
+            continue;
+        }
+        vis[i] = true;
+        res[i] = d;
+
+        for (dr, dc) in DR.iter().zip(DC.iter()) {
+            let nr: u16 = (r as i16).wrapping_add(*dr as i16) as u16;
+            let nc: u16 = (c as i16).wrapping_add(*dc as i16) as u16;
+            if (nr >= g.height) | (nc >= g.width) {
+                continue;
+            }
+            q.push_back(([nr, nc], d + 1));
+        }
+    }
+
+    res
+}
+
+#[allow(unused)]
+fn part2_astar(g: &Grid) -> Option<u32> {
+    type State = [u16; MAX_K];
+    let k = g.robots.len();
+
+    let is_goal = |s: &State| s.iter().take(k).all(|&p| g.is_exit[p as usize]);
+
+    let mut rc_table: Vec<(u16, u16)> = vec![(0, 0); g.is_walkable.len()];
+    for i in 0..g.is_walkable.len() as u16 {
+        rc_table[i as usize] = (i / g.width, i % g.width);
+    }
+
+    let step = |s: &State, di: usize| {
+        let (dr, dc) = (DR[di], DC[di]);
+        let mut ns: State = [0; MAX_K];
+        for i in 0..k {
+            let (r, c) = rc_table[s[i] as usize];
+            let nr: u16 = (r as i16).wrapping_add(dr as i16) as u16;
+            let nc: u16 = (c as i16).wrapping_add(dc as i16) as u16;
+            let t = g.idx(nr, nc);
+            ns[i] = if g.is_walkable[t as usize] { t } else { s[i] };
+        }
+        ns
+    };
+
+    let dist_grid = distance_grid(g);
+
+    let astar_dist = |s: &State| {
+        let mut res = dist_grid[s[0] as usize];
+        for ri in s[1..k].iter() {
+            res = res.max(dist_grid[*ri as usize]);
+        }
+        res
+    };
+
+    let mut start_state: State = [0; MAX_K];
+    for (i, r) in g.robots.iter().enumerate() {
+        start_state[i] = g.idx(r[0], r[1]);
+    }
+
+    if is_goal(&start_state) {
+        return Some(0);
+    }
+
+    let mut best: FxHashMap<State, u32> = FxHashMap::default();
+    best.insert(start_state, 0);
+    let mut q: BinaryHeap<(Reverse<u32>, State, u32)> = BinaryHeap::new();
+    q.push((Reverse(0), start_state, 0));
+    while let Some((_, s, t)) = q.pop() {
+        if best[&s] < t {
+            continue;
+        }
+        if is_goal(&s) {
+            return Some(t);
+        }
+        for i in 0..4 {
+            let ns = step(&s, i);
+            let nt = t + 1;
+            if best.get(&ns).is_none_or(|&b| nt < b) {
+                best.insert(ns, nt);
+                let nd = astar_dist(&ns) as u32;
+                q.push((Reverse(nt + nd), ns, nt));
+            }
+        }
+    }
+
+    None
+}
+
 fn part2(input: String) -> Option<Solution> {
     let graph_strings: Vec<&str> = input.split("\n\n").filter(|g| !g.is_empty()).collect();
 
@@ -195,7 +304,7 @@ fn part2(input: String) -> Option<Solution> {
     for g in graph_strings {
         let g = get_grid(g);
 
-        res *= part2_bfs(&g).unwrap() as u64;
+        res *= part2_astar(&g).unwrap() as u64;
     }
 
     Some(Solution::from(res))
