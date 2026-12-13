@@ -214,7 +214,7 @@ fn main() {
         elapsed_map.insert(d, day_elapsed);
     }
 
-    let total_elapsed: Duration = elapsed_map.iter().map(|(_, v)| v).sum();
+    let total_elapsed: Duration = elapsed_map.values().sum();
 
     if !cli.quiet && days_to_run.len() >= 2 {
         for p in elapsed_map {
