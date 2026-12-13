@@ -97,11 +97,7 @@ fn get_char_at(s: &Spec, i: u64) -> char {
 }
 
 fn solve_spec(s: &Spec) -> String {
-    let mut res = String::new();
-    for i in s.i..s.i + s.len {
-        res.push(get_char_at(s, i));
-    }
-    res
+    (s.i..s.i + s.len).map(|i| get_char_at(s, i)).collect()
 }
 
 fn part2(input: String) -> Option<Solution> {
