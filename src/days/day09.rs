@@ -8,186 +8,198 @@ pub const DAY: Day = Day {
 };
 
 #[derive(Debug, Copy, Clone)]
-enum Tile {
-    Obstructed,
-    Broken,
-    LeftRight,
-    TopDown,
-    LeftUp,
-    LeftDown,
-    RightUp,
-    RightDown,
+enum Trace {
+    THor = 0,
+    TVer = 1,
+    Cbl = 2,
+    Cbr = 3,
+    Ctl = 4,
+    Ctr = 5,
+}
+
+impl Trace {
+    #[allow(unused)]
+    fn to_char(self) -> char {
+        use Trace::*;
+        match self {
+            THor => '-',
+            TVer => '|',
+            Cbl => 'L',
+            Cbr => 'J',
+            Ctl => 'F',
+            Ctr => '7',
+        }
+    }
+    fn from(b: u8) -> Trace {
+        use Trace::*;
+        match b {
+            b'-' => THor,
+            b'|' => TVer,
+            b'L' => Cbl,
+            b'J' => Cbr,
+            b'F' => Ctl,
+            b'7' => Ctr,
+            _ => panic!(),
+        }
+    }
+
+    fn cost(self) -> i32 {
+        use Trace::*;
+        match self {
+            TVer => 2,
+            THor => 3,
+            Ctl => 5,
+            Ctr => 7,
+            Cbl => 11,
+            Cbr => 13,
+        }
+    }
 }
 
 #[derive(Copy, Clone, Debug)]
 enum Dir {
-    Up,
-    Down,
     Left,
+    Down,
+    Up,
     Right,
 }
 
 impl Dir {
-    fn flip(self) -> Dir {
+    fn offset(self) -> [i32; 2] {
+        use Dir::*;
         match self {
-            Dir::Left => Dir::Right,
-            Dir::Down => Dir::Up,
-            Dir::Up => Dir::Down,
-            Dir::Right => Dir::Left,
+            Left => [0, -1],
+            Down => [1, 0],
+            Up => [-1, 0],
+            Right => [0, 1],
+        }
+    }
+    fn flip(self) -> Dir {
+        use Dir::*;
+        match self {
+            Left => Right,
+            Down => Up,
+            Up => Down,
+            Right => Left,
+        }
+    }
+
+    fn mask(self) -> u8 {
+        use Dir::*;
+        match self {
+            Left => 0b101001,
+            Down => 0b110010,
+            Up => 0b001110,
+            Right => 0b010101,
         }
     }
 }
 
-impl Tile {
-    fn from(c: char) -> Option<Tile> {
-        match c {
-            '#' => Some(Tile::Obstructed),
-            '.' => Some(Tile::Broken),
-            '-' => Some(Tile::LeftRight),
-            '|' => Some(Tile::TopDown),
-            'F' => Some(Tile::RightDown),
-            'L' => Some(Tile::RightUp),
-            '7' => Some(Tile::LeftDown),
-            'J' => Some(Tile::LeftUp),
-            _ => None,
+const DIRS: [Dir; 4] = [Dir::Left, Dir::Down, Dir::Up, Dir::Right];
+
+struct Grid {
+    is_wall: Vec<Vec<bool>>,
+    // nth set bit says it can be nth trace
+    opts: Vec<Vec<u8>>,
+}
+
+impl Grid {
+    fn from_str(s: String) -> Grid {
+        Grid {
+            is_wall: s
+                .lines()
+                .filter(|l| !l.is_empty())
+                .map(|l| l.trim().bytes().map(|c| c == b'#').collect())
+                .collect(),
+            opts: s
+                .lines()
+                .filter(|l| !l.is_empty())
+                .map(|l| {
+                    l.trim()
+                        .bytes()
+                        .map(|c| match c {
+                            b'#' => 0b0,
+                            b'.' => 0b111111,
+                            _ => 0b1 << Trace::from(c) as u8,
+                        })
+                        .collect()
+                })
+                .collect(),
         }
     }
-}
 
-fn tile_grid_get(s: String) -> Vec<Vec<Tile>> {
-    s.lines()
-        .map(|l| l.trim().chars().map(|c| Tile::from(c).unwrap()).collect())
-        .collect()
-}
-
-fn tile_can_dir(t: Tile, d: Dir) -> bool {
-    match d {
-        Dir::Left => matches!(
-            t,
-            Tile::LeftUp | Tile::LeftDown | Tile::LeftRight | Tile::Broken
-        ),
-        Dir::Down => matches!(
-            t,
-            Tile::RightDown | Tile::TopDown | Tile::LeftDown | Tile::Broken
-        ),
-        Dir::Up => matches!(
-            t,
-            Tile::LeftUp | Tile::RightUp | Tile::TopDown | Tile::Broken
-        ),
-        Dir::Right => matches!(
-            t,
-            Tile::RightDown | Tile::RightUp | Tile::LeftRight | Tile::Broken
-        ),
+    fn trace_at(&self, r: usize, c: usize) -> Option<Trace> {
+        use Trace::*;
+        let o = self.opts[r][c];
+        match o {
+            _ if o.count_ones() != 1 => None,
+            _ if o.trailing_zeros() == 0 => Some(THor),
+            _ if o.trailing_zeros() == 1 => Some(TVer),
+            _ if o.trailing_zeros() == 2 => Some(Cbl),
+            _ if o.trailing_zeros() == 3 => Some(Cbr),
+            _ if o.trailing_zeros() == 4 => Some(Ctl),
+            _ if o.trailing_zeros() == 5 => Some(Ctr),
+            _ => unreachable!(),
+        }
     }
-}
 
-fn tile_does_dir(t: Tile, d: Dir) -> bool {
-    match d {
-        Dir::Left => matches!(t, Tile::LeftUp | Tile::LeftDown | Tile::LeftRight),
-        Dir::Down => matches!(t, Tile::RightDown | Tile::TopDown | Tile::LeftDown),
-        Dir::Up => matches!(t, Tile::LeftUp | Tile::RightUp | Tile::TopDown),
-        Dir::Right => matches!(t, Tile::RightDown | Tile::RightUp | Tile::LeftRight),
-    }
-}
-
-fn tile_cost(t: Tile) -> i32 {
-    match t {
-        Tile::TopDown => 2,
-        Tile::LeftRight => 3,
-        Tile::RightDown => 5,
-        Tile::LeftDown => 7,
-        Tile::RightUp => 11,
-        Tile::LeftUp => 13,
-        _ => 0,
-    }
-}
-
-fn tile_from_dirs(d: [Dir; 2]) -> Tile {
-    match (&d[0], &d[1]) {
-        (Dir::Left, Dir::Right) | (Dir::Right, Dir::Left) => Tile::LeftRight,
-        (Dir::Up, Dir::Down) | (Dir::Down, Dir::Up) => Tile::TopDown,
-        (Dir::Left, Dir::Up) | (Dir::Up, Dir::Left) => Tile::LeftUp,
-        (Dir::Left, Dir::Down) | (Dir::Down, Dir::Left) => Tile::LeftDown,
-        (Dir::Right, Dir::Up) | (Dir::Up, Dir::Right) => Tile::RightUp,
-        (Dir::Right, Dir::Down) | (Dir::Down, Dir::Right) => Tile::RightDown,
-        _ => unreachable!(),
+    #[allow(unused)]
+    fn debug(&self) -> String {
+        let mut res = String::default();
+        for (r, row) in self.opts.iter().enumerate() {
+            for (c, _) in row.iter().enumerate() {
+                if self.is_wall[r][c] {
+                    res.push('#');
+                } else if let Some(t) = self.trace_at(r, c) {
+                    res.push(t.to_char());
+                } else {
+                    res.push('.');
+                }
+            }
+            res.push('\n');
+        }
+        res
     }
 }
 
 fn part1(input: String) -> Option<Solution> {
-    let mut grid = tile_grid_get(input);
-    let n = grid.len();
-    let m = grid[0].len();
-    let dirs: [(i32, i32, Dir); 4] = [
-        (0, -1, Dir::Left),
-        (1, 0, Dir::Down),
-        (-1, 0, Dir::Up),
-        (0, 1, Dir::Right),
-    ];
-    let in_bounds = |x: i32, y: i32| x >= 0 && x < n as i32 && y >= 0 && y < m as i32;
-    let derive_doers = |grid: &Vec<Vec<Tile>>, x: i32, y: i32| {
-        let mut i = 0;
-        let mut drs: [Dir; 2] = [Dir::Up, Dir::Up];
-        for (nx, ny, d) in dirs
-            .iter()
-            .filter(|(nx, ny, _)| in_bounds(x + *nx, y + *ny))
-        {
-            let x = x + nx;
-            let y = y + ny;
-            let t = grid[x as usize][y as usize];
-            if tile_does_dir(t, d.flip()) {
-                if i > 1 {
-                    return None;
-                }
-                drs[i] = *d;
-                i += 1;
-            }
-        }
-        if i != 2 {
-            return None;
-        }
-        Some(tile_from_dirs(drs))
-    };
-    let derive = |grid: &Vec<Vec<Tile>>, x: i32, y: i32| {
-        if let Some(nt) = derive_doers(grid, x, y) {
-            return Some(nt);
-        }
-        let mut i = 0;
-        let mut drs: [Dir; 2] = [Dir::Up, Dir::Up];
-        for (nx, ny, d) in dirs
-            .iter()
-            .filter(|(nx, ny, _)| in_bounds(x + *nx, y + *ny))
-        {
-            let x = x + nx;
-            let y = y + ny;
-            let t = grid[x as usize][y as usize];
-            if tile_can_dir(t, d.flip()) {
-                if i > 1 {
-                    return None;
-                }
-                drs[i] = *d;
-                i += 1;
-            }
-        }
-        if i != 2 {
-            return None;
-        }
-        Some(tile_from_dirs(drs))
-    };
+    let mut grid = Grid::from_str(input);
+    let n = grid.opts.len();
+    let m = grid.opts[0].len();
+
+    let in_bounds = |r: i32, c: i32| r >= 0 && r < n as i32 && c >= 0 && c < m as i32;
 
     loop {
         let mut changed = false;
-        for i in 0..n {
-            for j in 0..m {
-                let t = grid[i][j];
-                if let Tile::Broken = t {
-                } else {
+        for r in 0..n {
+            for c in 0..m {
+                if grid.is_wall[r][c] || grid.trace_at(r, c).is_some() {
                     continue;
                 }
-                if let Some(nt) = derive(&grid, i as i32, j as i32) {
-                    grid[i][j] = nt;
+                let before = grid.opts[r][c];
+                for d in DIRS {
+                    let off = d.offset();
+                    let nr = r as i32 + off[0];
+                    let nc = c as i32 + off[1];
+                    if !in_bounds(nr, nc) || grid.is_wall[nr as usize][nc as usize] {
+                        grid.opts[r][c] &= !d.mask();
+                        continue;
+                    }
+                    let nr = nr as usize;
+                    let nc = nc as usize;
+                    let can = grid.opts[nr][nc] & d.flip().mask() != 0;
+                    let must = grid.opts[nr][nc] & !d.flip().mask() == 0;
+                    if must {
+                        grid.opts[r][c] &= d.mask();
+                    }
+                    if !can {
+                        grid.opts[r][c] &= !d.mask();
+                    }
+                }
+                if grid.opts[r][c] != before {
                     changed = true;
                 }
+                debug_assert!(grid.opts[r][c] != 0);
             }
         }
         if !changed {
@@ -195,11 +207,16 @@ fn part1(input: String) -> Option<Solution> {
         }
     }
 
+    // eprint!("{}", grid.debug());
+
     let mut res: i64 = 0;
-    for (i, row) in grid.iter().enumerate() {
-        for (j, cell) in row.iter().enumerate() {
-            let cost = tile_cost(*cell) * (1 + i as i32 + (j as i32 * 1000));
-            res += cost as i64;
+    for (i, row) in grid.opts.iter().enumerate() {
+        for (j, _) in row.iter().enumerate() {
+            let t = grid.trace_at(i, j);
+            if let Some(t) = t {
+                let cost = t.cost() * (1 + i as i32 + (j as i32 * 1000));
+                res += cost as i64;
+            }
         }
     }
 
