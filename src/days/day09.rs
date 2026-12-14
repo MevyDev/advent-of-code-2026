@@ -9,6 +9,49 @@ pub const DAY: Day = Day {
     p2: part2,
 };
 
+struct DisjointSetUnion {
+    link: Vec<u32>,
+    sz: Vec<u32>,
+}
+
+impl DisjointSetUnion {
+    fn new(n: usize) -> DisjointSetUnion {
+        DisjointSetUnion {
+            link: (0..n as u32).collect(),
+            sz: vec![1; n],
+        }
+    }
+
+    fn len(&self) -> usize {
+        self.link.len()
+    }
+
+    fn find(&mut self, a: u32) -> u32 {
+        if self.link[a as usize] == a {
+            return a;
+        }
+        self.link[a as usize] = self.find(self.link[a as usize]);
+        self.link[a as usize]
+    }
+
+    fn merge(&mut self, a: u32, b: u32) {
+        let mut a = self.find(a);
+        let mut b = self.find(b);
+        if a == b {
+            return;
+        }
+        if self.sz[a as usize] < self.sz[b as usize] {
+            (a, b) = (b, a);
+        }
+        self.sz[a as usize] += self.sz[b as usize];
+        self.link[b as usize] = a;
+    }
+
+    fn same(&mut self, a: u32, b: u32) -> bool {
+        self.find(a) == self.find(b)
+    }
+}
+
 #[derive(Debug, Copy, Clone)]
 enum Trace {
     THor = 0,
