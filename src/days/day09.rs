@@ -233,6 +233,24 @@ impl Grid {
         Ok(false)
     }
 
+    fn propagate_full(&mut self) -> Result<(), ()> {
+        loop {
+            let mut changed = false;
+            for r in 0..self.n {
+                for c in 0..self.m {
+                    if let Ok(b) = self.propagate_cell(r, c) {
+                        changed |= b;
+                    } else {
+                        return Err(());
+                    }
+                }
+            }
+            if !changed {
+                return Ok(());
+            }
+        }
+    }
+
     #[allow(unused)]
     fn debug(&self) -> String {
         let mut res = String::default();
@@ -292,18 +310,6 @@ fn part1(input: String) -> Option<Solution> {
             panic!("Option with 0 bitmask");
         }
     }
-    // loop {
-    //     let mut changed = false;
-    //     for r in 0..n {
-    //         for c in 0..m {
-    //             changed |= grid.propagate_cell(r, c);
-    //         }
-    //     }
-    //     if !changed {
-    //         break;
-    //     }
-    // }
-
     // eprint!("{}", grid.debug());
 
     Some(Solution::from(grid.cost()))
