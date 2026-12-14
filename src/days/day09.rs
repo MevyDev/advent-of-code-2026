@@ -103,30 +103,38 @@ struct Grid {
     is_wall: Vec<Vec<bool>>,
     // nth set bit says it can be nth trace
     opts: Vec<Vec<u8>>,
+    n: usize,
+    m: usize,
 }
 
 impl Grid {
     fn from_str(s: String) -> Grid {
+        let is_wall: Vec<Vec<bool>> = s
+            .lines()
+            .filter(|l| !l.is_empty())
+            .map(|l| l.trim().bytes().map(|c| c == b'#').collect())
+            .collect();
+        let opts: Vec<Vec<u8>> = s
+            .lines()
+            .filter(|l| !l.is_empty())
+            .map(|l| {
+                l.trim()
+                    .bytes()
+                    .map(|c| match c {
+                        b'#' => 0b0,
+                        b'.' => 0b111111,
+                        _ => 0b1 << Trace::from(c) as u8,
+                    })
+                    .collect()
+            })
+            .collect();
+        let n = is_wall.len();
+        let m = is_wall[0].len();
         Grid {
-            is_wall: s
-                .lines()
-                .filter(|l| !l.is_empty())
-                .map(|l| l.trim().bytes().map(|c| c == b'#').collect())
-                .collect(),
-            opts: s
-                .lines()
-                .filter(|l| !l.is_empty())
-                .map(|l| {
-                    l.trim()
-                        .bytes()
-                        .map(|c| match c {
-                            b'#' => 0b0,
-                            b'.' => 0b111111,
-                            _ => 0b1 << Trace::from(c) as u8,
-                        })
-                        .collect()
-                })
-                .collect(),
+            is_wall,
+            opts,
+            n,
+            m,
         }
     }
 
@@ -146,7 +154,7 @@ impl Grid {
     }
 
     fn in_bounds(&self, r: i32, c: i32) -> bool {
-        r >= 0 && r < self.is_wall.len() as i32 && c >= 0 && c < self.is_wall[0].len() as i32
+        r >= 0 && r < self.n as i32 && c >= 0 && c < self.m as i32
     }
 
     fn propagate_cell(&mut self, r: usize, c: usize) -> bool {
