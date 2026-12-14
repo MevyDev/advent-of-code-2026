@@ -200,9 +200,9 @@ impl Grid {
         r >= 0 && r < self.n as i32 && c >= 0 && c < self.m as i32
     }
 
-    fn propagate_cell(&mut self, r: usize, c: usize) -> bool {
+    fn propagate_cell(&mut self, r: usize, c: usize) -> Result<bool, ()> {
         if self.is_wall[r][c] || self.trace_at(r, c).is_some() {
-            return false;
+            return Ok(false);
         }
         let before = self.opts[r][c];
         for d in DIRS {
@@ -224,10 +224,13 @@ impl Grid {
                 self.opts[r][c] &= !d.mask();
             }
         }
-        if self.opts[r][c] != before {
-            return true;
+        if self.opts[r][c] == 0 {
+            return Err(());
         }
-        false
+        if self.opts[r][c] != before {
+            return Ok(true);
+        }
+        Ok(false)
     }
 
     #[allow(unused)]
@@ -271,17 +274,22 @@ fn part1(input: String) -> Option<Solution> {
         to_propagate.extend(row.iter().enumerate().map(|(c, _)| (r as u16, c as u16)));
     }
     while let Some((r, c)) = to_propagate.pop_front() {
-        if !grid.propagate_cell(r as usize, c as usize) {
-            continue;
-        }
-        for d in DIRS {
-            let off = d.offset();
-            let nr = r as i32 + off[0];
-            let nc = c as i32 + off[1];
-            if !grid.in_bounds(nr, nc) {
+        let prop = grid.propagate_cell(r as usize, c as usize);
+        if let Ok(b) = prop {
+            if !b {
                 continue;
             }
-            to_propagate.push_back((nr as u16, nc as u16));
+            for d in DIRS {
+                let off = d.offset();
+                let nr = r as i32 + off[0];
+                let nc = c as i32 + off[1];
+                if !grid.in_bounds(nr, nc) {
+                    continue;
+                }
+                to_propagate.push_back((nr as u16, nc as u16));
+            }
+        } else {
+            panic!("Option with 0 bitmask");
         }
     }
     // loop {
