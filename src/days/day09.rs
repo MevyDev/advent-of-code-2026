@@ -247,6 +247,20 @@ impl Grid {
         }
         res
     }
+
+    fn cost(&self) -> i64 {
+        let mut res: i64 = 0;
+        for (i, row) in self.opts.iter().enumerate() {
+            for (j, _) in row.iter().enumerate() {
+                let t = self.trace_at(i, j);
+                if let Some(t) = t {
+                    let cost = t.cost() * (1 + i as i32 + (j as i32 * 1000));
+                    res += cost as i64;
+                }
+            }
+        }
+        res
+    }
 }
 
 fn part1(input: String) -> Option<Solution> {
@@ -284,18 +298,7 @@ fn part1(input: String) -> Option<Solution> {
 
     // eprint!("{}", grid.debug());
 
-    let mut res: i64 = 0;
-    for (i, row) in grid.opts.iter().enumerate() {
-        for (j, _) in row.iter().enumerate() {
-            let t = grid.trace_at(i, j);
-            if let Some(t) = t {
-                let cost = t.cost() * (1 + i as i32 + (j as i32 * 1000));
-                res += cost as i64;
-            }
-        }
-    }
-
-    Some(Solution::from(res))
+    Some(Solution::from(grid.cost()))
 }
 
 #[test]
