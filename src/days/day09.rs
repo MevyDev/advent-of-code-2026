@@ -1,3 +1,5 @@
+use std::collections::VecDeque;
+
 use crate::{Day, Solution};
 pub const DAY: Day = Day {
     d: 9,
@@ -198,20 +200,36 @@ impl Grid {
 
 fn part1(input: String) -> Option<Solution> {
     let mut grid = Grid::from_str(input);
-    let n = grid.opts.len();
-    let m = grid.opts[0].len();
 
-    loop {
-        let mut changed = false;
-        for r in 0..n {
-            for c in 0..m {
-                changed |= grid.propagate_cell(r, c);
-            }
+    let mut to_propagate: VecDeque<(u16, u16)> = VecDeque::new();
+    for (r, row) in grid.opts.iter().enumerate() {
+        to_propagate.extend(row.iter().enumerate().map(|(c, _)| (r as u16, c as u16)));
+    }
+    while let Some((r, c)) = to_propagate.pop_front() {
+        if !grid.propagate_cell(r as usize, c as usize) {
+            continue;
         }
-        if !changed {
-            break;
+        for d in DIRS {
+            let off = d.offset();
+            let nr = r as i32 + off[0];
+            let nc = c as i32 + off[1];
+            if !grid.in_bounds(nr, nc) {
+                continue;
+            }
+            to_propagate.push_back((nr as u16, nc as u16));
         }
     }
+    // loop {
+    //     let mut changed = false;
+    //     for r in 0..n {
+    //         for c in 0..m {
+    //             changed |= grid.propagate_cell(r, c);
+    //         }
+    //     }
+    //     if !changed {
+    //         break;
+    //     }
+    // }
 
     // eprint!("{}", grid.debug());
 
