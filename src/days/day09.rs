@@ -143,6 +143,40 @@ impl Grid {
         }
     }
 
+    fn in_bounds(&self, r: i32, c: i32) -> bool {
+        r >= 0 && r < self.is_wall.len() as i32 && c >= 0 && c < self.is_wall[0].len() as i32
+    }
+
+    fn propagate_cell(&mut self, r: usize, c: usize) -> bool {
+        if self.is_wall[r][c] || self.trace_at(r, c).is_some() {
+            return false;
+        }
+        let before = self.opts[r][c];
+        for d in DIRS {
+            let off = d.offset();
+            let nr = r as i32 + off[0];
+            let nc = c as i32 + off[1];
+            if !self.in_bounds(nr, nc) || self.is_wall[nr as usize][nc as usize] {
+                self.opts[r][c] &= !d.mask();
+                continue;
+            }
+            let nr = nr as usize;
+            let nc = nc as usize;
+            let can = self.opts[nr][nc] & d.flip().mask() != 0;
+            let must = self.opts[nr][nc] & !d.flip().mask() == 0;
+            if must {
+                self.opts[r][c] &= d.mask();
+            }
+            if !can {
+                self.opts[r][c] &= !d.mask();
+            }
+        }
+        if self.opts[r][c] != before {
+            return true;
+        }
+        false
+    }
+
     #[allow(unused)]
     fn debug(&self) -> String {
         let mut res = String::default();
@@ -167,39 +201,11 @@ fn part1(input: String) -> Option<Solution> {
     let n = grid.opts.len();
     let m = grid.opts[0].len();
 
-    let in_bounds = |r: i32, c: i32| r >= 0 && r < n as i32 && c >= 0 && c < m as i32;
-
     loop {
         let mut changed = false;
         for r in 0..n {
             for c in 0..m {
-                if grid.is_wall[r][c] || grid.trace_at(r, c).is_some() {
-                    continue;
-                }
-                let before = grid.opts[r][c];
-                for d in DIRS {
-                    let off = d.offset();
-                    let nr = r as i32 + off[0];
-                    let nc = c as i32 + off[1];
-                    if !in_bounds(nr, nc) || grid.is_wall[nr as usize][nc as usize] {
-                        grid.opts[r][c] &= !d.mask();
-                        continue;
-                    }
-                    let nr = nr as usize;
-                    let nc = nc as usize;
-                    let can = grid.opts[nr][nc] & d.flip().mask() != 0;
-                    let must = grid.opts[nr][nc] & !d.flip().mask() == 0;
-                    if must {
-                        grid.opts[r][c] &= d.mask();
-                    }
-                    if !can {
-                        grid.opts[r][c] &= !d.mask();
-                    }
-                }
-                if grid.opts[r][c] != before {
-                    changed = true;
-                }
-                debug_assert!(grid.opts[r][c] != 0);
+                changed |= grid.propagate_cell(r, c);
             }
         }
         if !changed {
